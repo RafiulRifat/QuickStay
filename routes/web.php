@@ -24,7 +24,9 @@ use App\Http\Controllers\Frontend\BookingController;
 Route::get('/', [UserController::class, 'Index']);
 
 Route::get('/dashboard', function () {
-    return view('frontend.dashboard.user_dashboard');
+    $counts = \App\Models\Booking::where('user_id', auth()->id())
+        ->selectRaw('stay_status, count(*) as total')->groupBy('stay_status')->pluck('total', 'stay_status');
+    return view('frontend.dashboard.user_dashboard', compact('counts'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

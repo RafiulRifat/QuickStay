@@ -28,6 +28,7 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseCount('bookings', 1);
         $this->assertDatabaseHas('bookings', ['total_paisa' => 600000, 'phone' => '+8801700000000']);
         $this->assertDatabaseCount('unit_nights', 2);
+        $this->get('/dashboard')->assertOk()->assertViewHas('counts', fn ($counts) => $counts['confirmed'] === 1);
         $this->get(route('receipt', $ref))->assertOk()->assertSee('6,000.00');
         $this->actingAs(User::factory()->create())->get(route('receipt', $ref))->assertNotFound();
         $this->post('/booking/store', $request)->assertSessionHasErrors('room_id');
