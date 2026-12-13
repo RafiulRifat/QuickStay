@@ -13,7 +13,7 @@ class FrontendRoomController extends Controller
 {
     public function AllFrontendRoomList()
     {
-        $rooms = Room::where('status', 1)->latest()->get();
+        $rooms = Room::with('type')->where('status', 1)->whereNotNull('price')->latest()->get();
         return view('frontend.room.all_rooms', compact('rooms'));
     }
 
@@ -36,7 +36,9 @@ class FrontendRoomController extends Controller
 
     public function SearchRoomDetails(Request $request, $id)
     {
-        $request->flashOnly('check_in', 'check_out', 'persion');
+        if (!$request->user()) {
+            $request->session()->put('url.intended', $request->fullUrl());
+        }
         return view('frontend.room.search_room_details', $this->RoomDetailsPage($id)->getData() + ['room_id' => $id]);
     }
 

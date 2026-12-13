@@ -17,6 +17,10 @@ class RoomSearchTest extends TestCase
         $this->assertDatabaseCount('rooms', 3);
         $this->assertDatabaseCount('room_numbers', 6);
         $this->get('/')->assertOk()->assertSee('Garden Twin');
+        $this->get('/rooms')->assertOk()->assertSee('Garden Twin');
+        $this->get('/room/details/1')->assertOk()->assertSee('Garden Twin');
+        $this->get('/search/room/details/1?check_in=2099-02-04&check_out=2099-02-06')
+            ->assertOk()->assertSee('Garden Twin');
         $this->get('/bookings?check_in=2099-02-04&check_out=2099-02-06&persion=04')
             ->assertOk()->assertViewHas('rooms', fn ($rooms) =>
                 $rooms->pluck('type.name')->all() === ['Family Suite']);
