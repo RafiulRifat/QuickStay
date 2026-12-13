@@ -1,40 +1,18 @@
-@php
-    $team = App\Models\Team::latest()->get();
-@endphp
-<div class="team-area-three pt-100 pb-70">
-    <div class="container">
-        <div class="section-title text-center">
-            <span class="sp-color">TEAM</span>
-            <h2>Let's Meet Up With Our Special Team Members</h2>
-        </div>
-        <div class="team-slider-two owl-carousel owl-theme pt-45">
-
-            @foreach ($team as $item) 
-            <div class="team-item">
-                <a href="team.html">
-<img src="{{ asset($item->image) }}" alt="Images">
-                </a>
-                <div class="content">
-<h3><a href="team.html">{{ $item->name }}</a></h3>
-                    <span>{{ $item->postion }}</span>
-                    <ul class="social-link">
-                        <li>
-<a href="{{ $item->facebook }}" target="_blank"><i class='bx bxl-facebook'></i></a>
-                        </li> 
-                        <li>
-                            <a href="#" target="_blank"><i class='bx bxl-twitter'></i></a>
-                        </li> 
-                        <li>
-                            <a href="#" target="_blank"><i class='bx bxl-instagram'></i></a>
-                        </li> 
-                        <li>
-                            <a href="#" target="_blank"><i class='bx bxl-pinterest-alt'></i></a>
-                        </li> 
-                    </ul>
-                </div>
-            </div>
-            @endforeach
-
-        </div>
+@php($members = App\Models\Team::latest()->get())
+@if($members->isNotEmpty())
+<section class="container py-4">
+    <h2>{{ __('Our team') }}</h2>
+    <div class="row g-3">
+        @foreach ($members as $member)
+            <article class="col-sm-6 col-lg-3">
+                <img src="{{ asset($member->image) }}" class="img-fluid rounded" loading="lazy" alt="{{ $member->name }}">
+                <h3>{{ $member->name }}</h3>
+                <p>{{ $member->postion }}</p>
+                @if(str_starts_with((string)$member->facebook,'https://'))
+                    <a href="{{ $member->facebook }}" rel="noopener noreferrer">Facebook</a>
+                @endif
+            </article>
+        @endforeach
     </div>
-</div>
+</section>
+@endif

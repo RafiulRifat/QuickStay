@@ -31,23 +31,10 @@
         @include('frontend.home.room_area_two')
         <!-- Book Area Two End -->
 
-        <!-- Services Area Three -->
-        @include('frontend.home.services')
-        <!-- Services Area Three End -->
-
-        <!-- Team Area Three -->
         @include('frontend.home.team')
-        <!-- Team Area Three End -->
-
-        <!-- Testimonials Area Three -->
-        @include('frontend.home.testimonials')
-        <!-- Testimonials Area Three End -->
-
-        <!-- FAQ Area -->
-        @include('frontend.home.faq')
-        <!-- FAQ Area End -->
-
-        <!-- Blog Area -->
-        @include('frontend.home.blog')
-        <!-- Blog Area End -->
-        @endsection
+<section class="container py-4">
+    <h2>{{ __('Booking information') }}</h2>
+    <p>{{ __('No payment is taken online. Your room is reserved only after confirmation.') }}</p>
+    <p>{{ __('Free cancellation before the arrival date, Bangladesh time. Contact the hotel for same-day changes.') }}</p>
+</section>
+@endsection
