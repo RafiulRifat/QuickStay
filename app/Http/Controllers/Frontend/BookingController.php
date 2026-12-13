@@ -172,7 +172,7 @@ class BookingController extends Controller
 
     public function BookingList(){
  
-        $allData = Booking::orderBy('id','desc')->get();
+        $allData = Booking::orderBy('id','desc')->paginate(25);
         return view('backend.booking.booking_list',compact('allData'));
 
     }// End Method 
