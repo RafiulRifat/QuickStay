@@ -78,4 +78,4 @@
             </div>
         </div>
         <!-- Sign In Area End -->
-@extendsection
+@endsection

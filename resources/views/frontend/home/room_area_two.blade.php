@@ -4,7 +4,9 @@
 
 @php
     $bookarea = App\Models\BookArea::find(1);
-@endphp<div class="book-area-two pt-100 pb-70">
+@endphp
+@if($bookarea)
+<div class="book-area-two pt-100 pb-70">
             <div class="container">
                 <div class="row align-items-center">
                     <div class="col-lg-6">
@@ -28,3 +30,4 @@
                 </div>
             </div>
         </div>
+@endif
