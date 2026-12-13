@@ -10,10 +10,17 @@ foreach ([
     'SESSION_SECURE_COOKIE' => 'true',
     'CACHE_DRIVER' => 'database',
     'APP_ENV' => 'production',
+    'DB_CONNECTION' => 'pgsql',
+    'DB_SSLMODE' => 'require',
     'APP_DEBUG' => 'false',
     'MAIL_MAILER' => 'array',
 ] as $key => $value) {
     $_SERVER[$key] = $_ENV[$key] = $value;
+}
+
+// Direct TLS keeps PDO prepared statements bound to a single backend.
+if ($direct = getenv('DATABASE_URL_UNPOOLED')) {
+    $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = $direct;
 }
 
 require __DIR__.'/../public/index.php';
