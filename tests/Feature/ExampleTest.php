@@ -16,5 +16,8 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
+        $this->get('/?lang=bn')->assertSee('রুম খুঁজুন');
+        $this->get('/')->assertSee('আগমন');
+        $this->get('/?lang=en')->assertSee('Find rooms');
     }
 }

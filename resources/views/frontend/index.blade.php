@@ -1,70 +1,29 @@
 @extends('frontend.main_master')
 @section('main')
-<!-- Banner Area -->
-<div class="banner-area" style="height: 480px;">
-            <div class="container">
-                <div class="banner-content">
-                    <h1>Discover QuickStay Hotel  to Book a Suitable Room</h1>
-                    
-                     
-                </div>
+<section style="background:linear-gradient(90deg,rgba(8,38,42,.86),rgba(8,38,42,.38)),url('{{ asset('frontend/assets/img/room/room-img1.jpg') }}') center/cover;padding:clamp(3rem,8vw,7rem) 0">
+    <div class="container">
+        <h1 class="text-white mb-4">{{ __('Plan your stay in Bangladesh') }}</h1>
+        <form action="{{ route('booking.search') }}" class="bg-white rounded p-4">
+            @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
+            <div class="row g-3 align-items-end">
+                @foreach(['check_in'=>'Arrival','check_out'=>'Departure'] as $field=>$label)
+                    <div class="col-md-3">
+                        <label for="{{ $field }}">{{ __($label) }}</label>
+                        <input type="date" class="form-control" id="{{ $field }}" name="{{ $field }}" min="{{ now('Asia/Dhaka')->toDateString() }}" required>
+                    </div>
+                @endforeach
+                @foreach(['persion'=>'Guests','number_of_rooms'=>'Rooms'] as $field=>$label)
+                    <div class="col-6 col-md-2">
+                        <label for="{{ $field }}">{{ __($label) }}</label>
+                        <input class="form-control" id="{{ $field }}" type="number" name="{{ $field }}" min="1" max="{{ $field === 'persion' ? 40 : 10 }}" value="1" required>
+                    </div>
+                @endforeach
+                <div class="col-md-2"><button type="submit" class="btn w-100 text-white" style="background:#11645c">{{ __('Find rooms') }}</button></div>
             </div>
-        </div>
-        <!-- Banner Area End -->
-
-        <!-- Banner Form Area -->
-        <div class="banner-form-area">
-            <div class="container">
-                <div class="banner-form">
-                    <form method="get" action="{{ route('booking.search') }}">
-                        <div class="row align-items-center">
-                            <div class="col-lg-3 col-md-3">
-                                <div class="form-group">
-                                    <label>CHECK IN TIME</label>
-                                    <div class="input-group">
-                                        <input autocomplete="off"  type="text" required name="check_in" class="form-control dt_picker" placeholder="yyy-mm-dd">
-                                        <span class="input-group-addon"></span>
-                                    </div>
-                                    <i class='bx bxs-chevron-down'></i>	
-                                </div>
-                            </div>
-
-                            <div class="col-lg-3 col-md-3">
-                                <div class="form-group">
-                                    <label>CHECK OUT TIME</label>
-                                    <div class="input-group">
-                                        <input autocomplete="off"  type="text" required name="check_out" class="form-control dt_picker" placeholder="yyy-mm-dd">
-                                        <span class="input-group-addon"></span>
-                                    </div>
-                                    <i class='bx bxs-chevron-down'></i>	
-                                </div>
-                            </div>
-
-                            <div class="col-lg-2 col-md-2">
-                                <div class="form-group">
-                                    <label>GUESTS</label>
-                                    <select name="persion" class="form-control">
-                                        <option>01</option>
-                                        <option>02</option>
-                                        <option>03</option>
-                                        <option>04</option>
-                                    </select>	
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 col-md-4">
-                                <button type="submit" class="default-btn btn-bg-one border-radius-5">
-                                    Check Availability 
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <!-- Banner Form Area End -->
-
-        <!-- Room Area -->
+        </form>
+    </div>
+</section>
+<!-- Room Area -->
         @include('frontend.home.room_area')
         <!-- Room Area End -->
 

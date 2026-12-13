@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zxx">
+<html lang="{{ app()->getLocale() }}">
     <head>
         <!-- Required Meta Tags -->
         <meta charset="UTF-8">
