@@ -1,40 +1,53 @@
 @extends('frontend.main_master')
 @section('main')
-<section style="background:linear-gradient(90deg,rgba(8,38,42,.86),rgba(8,38,42,.38)),url('{{ asset('frontend/assets/img/room/room-img1.jpg') }}') center/cover;padding:clamp(3rem,8vw,7rem) 0">
-    <div class="container">
-        <h1 class="text-white mb-4">{{ __('Plan your stay in Bangladesh') }}</h1>
-        <form action="{{ route('booking.search') }}" class="bg-white rounded p-4">
-            @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
-            <div class="row g-3 align-items-end">
-                @foreach(['check_in'=>'Arrival','check_out'=>'Departure'] as $field=>$label)
-                    <div class="col-md-3">
-                        <label for="{{ $field }}">{{ __($label) }}</label>
-                        <input type="date" class="form-control" id="{{ $field }}" name="{{ $field }}" min="{{ now('Asia/Dhaka')->toDateString() }}" required>
-                    </div>
-                @endforeach
-                @foreach(['persion'=>'Guests','number_of_rooms'=>'Rooms'] as $field=>$label)
-                    <div class="col-6 col-md-2">
-                        <label for="{{ $field }}">{{ __($label) }}</label>
-                        <input class="form-control" id="{{ $field }}" type="number" name="{{ $field }}" min="1" max="{{ $field === 'persion' ? 40 : 10 }}" value="1" required>
-                    </div>
-                @endforeach
-                <div class="col-md-2"><button type="submit" class="btn w-100 text-white" style="background:#11645c">{{ __('Find rooms') }}</button></div>
-            </div>
-        </form>
+<main>
+<section class="hero">
+    <img src="/grand/terrace.jpg" alt="Illustration of a rooftop pool overlooking Dhaka" fetchpriority="high">
+    <div class="wrap">
+        <span class="kicker">Gulshan · Dhaka, Bangladesh</span>
+        <h1>{{ __('Above the city.') }}<br><em>{{ __('At home in Dhaka.') }}</em></h1>
+        <a href="/rooms">{{ __('Explore rooms & suites') }} &nbsp; ↗</a>
     </div>
 </section>
-<!-- Room Area -->
-        @include('frontend.home.room_area')
-        <!-- Room Area End -->
-
-        <!-- Book Area Two-->
-        @include('frontend.home.room_area_two')
-        <!-- Book Area Two End -->
-
-        @include('frontend.home.team')
-<section class="container py-4">
+<form id="book" class="wrap searchbar" action="{{ route('booking.search') }}">
+    @foreach(['check_in'=>'Arrival','check_out'=>'Departure'] as $key=>$label)
+        <label><span class="tag">{{ __($label) }}</span>
+            <input type="date" name="{{ $key }}" min="{{ now('Asia/Dhaka')->toDateString() }}" value="{{ now('Asia/Dhaka')->addDays($loop->index)->toDateString() }}" required>
+        </label>
+    @endforeach
+    @foreach(['persion'=>'Adults','children'=>'Children','number_of_rooms'=>'Rooms'] as $key=>$label)
+        <label><span class="tag">{{ __($label) }}</span>
+            <input type="number" name="{{ $key }}" min="{{ $key==='children'?0:1 }}" max="{{ $key==='number_of_rooms'?10:40 }}" value="{{ $key==='persion'?2:($key==='children'?0:1) }}" required>
+        </label>
+    @endforeach
+    <button class="action">{{ __('Find rooms') }} <span aria-hidden="true">→</span></button>
+</form>
+<p class="wrap muted mt-3 text-center"><small>{{ __('Fictional hotel demo. Use sample details only. No real reservations or charges.') }}</small></p>
+@include('frontend.home.room_area')
+<section class="band section"><div class="wrap">
+    <span class="kicker">QuickStay Grand Dhaka</span><h2>{{ __('Life at the Grand') }}</h2>
+    <div class="grid">
+    @foreach(['dining'=>['Dining','restaurant/breakfast-img1.jpg','Bengali breakfasts and rooftop dinners.'],'wellness'=>['Wellness','specialty/specialty-img3.jpg','Spa rituals, fitness and a rooftop pool.'],'events'=>['Events','blog/blog-img2.jpg','Intimate meetings and wedding celebrations.']] as $id=>$item)
+        <article id="{{ $id }}" class="tile"><img src="/frontend/assets/img/{{ $item[1] }}" alt="" loading="lazy">
+            <h3>{{ __($item[0]) }}</h3><p>{{ __($item[2]) }}</p>
+        </article>
+    @endforeach
+    </div>
+</div></section>
+<section class="wrap section" id="gallery">
+    <span class="kicker">{{ __('Gallery') }}</span><h2>{{ __('A closer look') }}</h2>
+    <div class="grid">
+        @foreach(['room/room-style-img4.jpg','restaurant/breakfast-img4.jpg','blog/blog-item-img3.jpg'] as $photo)
+            <a class="tile" href="/frontend/assets/img/{{ $photo }}"><figure><img loading="lazy" src="/frontend/assets/img/{{ $photo }}" alt="{{ __('Gallery') }} {{ $loop->iteration }}"></figure></a>
+        @endforeach
+    </div>
+</section>
+@include('frontend.home.room_area_two')
+@include('frontend.home.team')
+<section class="wrap">
     <h2>{{ __('Booking information') }}</h2>
     <p>{{ __('No payment is taken online. Your room is reserved only after confirmation.') }}</p>
     <p>{{ __('Free cancellation before the arrival date, Bangladesh time. Contact the hotel for same-day changes.') }}</p>
 </section>
+</main>
 @endsection

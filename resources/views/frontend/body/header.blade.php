@@ -1,17 +1,21 @@
-<header style="background:#123e41;color:white">
-    <nav class="container d-flex flex-wrap justify-content-between py-2" aria-label="QuickStay">
-        <a class="text-white" href="/">QuickStay</a>
-        <div class="d-flex flex-wrap gap-3">
-            <a class="text-white" href="{{ request()->fullUrlWithQuery(['lang'=>'en']) }}" lang="en">English</a>
-            <a class="text-white" href="{{ request()->fullUrlWithQuery(['lang'=>'bn']) }}" lang="bn">বাংলা</a>
-            @auth
-                <a class="text-white" href="{{ route('reservations') }}">{{ __('My reservations') }}</a>
-                <a class="text-white" href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a>
-                <form action="{{ route('logout') }}" method="post">@csrf<button class="text-white bg-transparent border-0">{{ __('Logout') }}</button></form>
-            @else
-                <a class="text-white" href="{{ route('login') }}">{{ __('Login') }}</a>
-                <a class="text-white" href="{{ route('register') }}">{{ __('Register') }}</a>
-            @endauth
-        </div>
+<header><div class="wrap">
+    <a class="brand" href="/">QuickStay<small>GRAND DHAKA</small></a>
+    <nav aria-label="Hotel">
+        <a href="/rooms">{{ __('Rooms & suites') }}</a>
+        <a href="/#dining">{{ __('Dining') }}</a>
+        <a href="/#wellness">{{ __('Wellness') }}</a>
+        <a href="/#events">{{ __('Events') }}</a>
+        <a href="/#gallery">{{ __('Gallery') }}</a>
+        <a href="/#visit">{{ __('Visit') }}</a>
     </nav>
-</header>
+    <div class="actions">
+        <a href="{{ request()->fullUrlWithQuery(['lang'=>app()->getLocale()==='bn'?'en':'bn']) }}">{{ app()->getLocale()==='bn'?'EN':'বাংলা' }}</a>
+        @auth
+        <a href="/dashboard">{{ __('Dashboard') }}</a>
+        <form action="/logout" method="post">@csrf<button>{{ __('Logout') }}</button></form>
+        @else
+        <a href="/login">{{ __('Login') }}</a>
+        @endauth
+        <a class="action" href="/#book">{{ __('Book now') }}</a>
+    </div>
+</div></header>
