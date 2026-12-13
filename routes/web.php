@@ -139,6 +139,8 @@ Route::middleware(['auth'])->group(function(){
 Route::controller(BookingController::class)->group(function(){
 
    Route::get('/checkout/', 'Checkout')->name('checkout');
+   Route::post('/checkout', 'CheckoutStore')->name('checkout.confirm');
+   Route::get('/reservations/{reference}', 'receipt')->whereUuid('reference')->name('receipt');
    Route::post('/booking/store/', 'BookingStore')->name('user_booking_store');
 
 

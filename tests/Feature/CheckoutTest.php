@@ -1,0 +1,35 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Room;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CheckoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_checkout_reserves_every_night_once_and_protects_the_receipt(): void
+    {
+        $room = Room::create(['roomtype_id' => 1, 'price' => '3000', 'total_adult' => 2]);
+        $room->room_numbers()->create(['room_type_id' => 1, 'status' => 'Active']);
+        $guest = User::factory()->create();
+        $request = ['room_id' => $room->id, 'check_in' => '2099-01-12', 'check_out' => '2099-01-14',
+            'number_of_rooms' => '01', 'persion' => '02', 'available_room' => 99];
+        $this->actingAs($guest)->post('/booking/store', $request)->assertRedirect('/checkout');
+        $this->get('/checkout')->assertOk()->assertSee('6,000.00');
+        $ref = session('book_date.reference');
+        $contact = ['reference' => $ref, 'phone' => '01700000000', 'name' => 'Demo', 'terms' => 'on', 'total' => 1];
+        foreach ([1, 2] as $attempt) {
+            $this->post('/checkout', $contact)->assertRedirect(route('receipt', $ref));
+        }
+        $this->assertDatabaseCount('bookings', 1);
+        $this->assertDatabaseHas('bookings', ['total_paisa' => 600000, 'phone' => '+8801700000000']);
+        $this->assertDatabaseCount('unit_nights', 2);
+        $this->get(route('receipt', $ref))->assertOk()->assertSee('6,000.00');
+        $this->actingAs(User::factory()->create())->get(route('receipt', $ref))->assertNotFound();
+        $this->post('/booking/store', $request)->assertSessionHasErrors('room_id');
+    }
+}
