@@ -10,6 +10,8 @@ bootstrap/cache/*.php
 public/upload/admin_images
 public/upload/user_images
 public/frontend/assets/php
+public/index.php
+public/.htaccess
 public/build
 database/sql
 tests
