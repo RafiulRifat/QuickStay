@@ -26,7 +26,7 @@ class DemoRoomsSeeder extends Seeder
                 }
                 $room = Room::create([
                     'roomtype_id' => $type->id, 'image' => $image, 'price' => $rate,
-                    'room_capacity' => $guests, 'total_adult' => $guests, 'total_child' => 0,
+                    'room_capacity' => $guests, 'total_adult' => $guests, 'total_child' => 1,
                     'bed_style' => $beds, 'status' => 1, 'short_desc' => 'Sample accommodation for demonstration only.',
                 ]);
                 foreach ([1, 2] as $number) {
