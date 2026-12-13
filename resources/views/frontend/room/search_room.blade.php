@@ -1,96 +1,37 @@
 @extends('frontend.main_master')
 @section('main')
-
-  <!-- Inner Banner -->
-  <div class="inner-banner inner-bg9">
-    <div class="container">
-        <div class="inner-title">
-            <ul>
-                <li>
-                    <a href="index.html">Home</a>
-                </li>
-                <li><i class='bx bx-chevron-right'></i></li>
-                <li>Rooms</li>
-            </ul>
-            <h3>Rooms</h3>
-        </div>
-    </div>
-</div>
-<!-- Inner Banner End -->
-
-<!-- Room Area -->
-<div class="room-area pt-100 pb-70">
-    <div class="container">
-        <div class="section-title text-center">
-            <span class="sp-color">ROOMS</span>
-            <h2>Our Rooms & Rates</h2>
-        </div>
-        <div class="row pt-45">
-            <?php $empty_array = []; ?>
-           
-           @foreach ($rooms as $item)
-
-           @php
-               $bookings = App\Models\Booking::withCount('assign_rooms')->whereIn('id',$check_date_booking_ids)->where('rooms_id',$item->id)->get()->toArray();
-
-            $total_book_room = array_sum(array_column($bookings,'assign_rooms_count'));
-
-            $av_room = @$item->room_numbers_count-$total_book_room;
-
-           @endphp
-
-@if ($av_room > 0 && old('persion') <= $item->total_adult)
-                
-
-
-
-
-            <div class="col-lg-4 col-md-6">
-                <div class="room-card">
-                    <a href="{{ route('search_room_details',$item->id.'&check_in='.old(check_in).'&check_out='.old('check_out').'&persion='.old('persion'))}}">
-                        <img src="{{ asset( 'upload/roomimg/'.$item->image ) }}" alt="Images" style="width: 550px; height:300px;">
-                    </a>
-                    <div class="content">
-                        <h6>
-                        <a href="{{ route('search_room_details',$item->id.'&check_in='.old(check_in).'&check_out='.old('check_out').'&persion='.old('persion'))}}">{{ $item['type']['name'] }}</a></h6>
-                        <ul>
-                            <li class="text-color">${{ $item->price }}</li>
-                            <li class="text-color">Per Night</li>
-                        </ul>
-                        <div class="rating text-color">
-                            <i class='bx bxs-star'></i>
-                            <i class='bx bxs-star'></i>
-                            <i class='bx bxs-star'></i>
-                            <i class='bx bxs-star'></i>
-                            <i class='bx bxs-star-half'></i>
-                        </div>
-                    </div>
+<main class="container py-5">
+    <h1>Available rooms</h1>
+    <p>{{ $stay->data['check_in'] }} – {{ $stay->data['check_out'] }} · {{ count($stay->dates) }} night(s) · {{ $stay->data['persion'] }} guest(s)</p>
+    @foreach ($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
+    <div class="row">
+    @forelse ($rooms as $room)
+        <article class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                @if($room->image)<img src="{{ asset('upload/roomimg/'.$room->image) }}" loading="lazy" class="card-img-top" style="aspect-ratio: 16/10; object-fit: cover" alt="{{ $room->type?->name }}">@endif
+                <div class="card-body">
+                    <h2>{{ $room->type?->name }}</h2>
+                    <p>{{ $room->bed_style }} · {{ $room->total_adult }} adults per room</p>
+                    <p>{{ $room->short_desc }}</p>
+                    <strong>BDT {{ number_format($stay->price($room)/100, 2) }} for the stay</strong>
+                    <p><a href="{{ route('search_room_details', ['id' => $room->id] + $stay->data) }}">View details</a></p>
+                    @auth
+                    <form action="{{ route('user_booking_store') }}" method="post">
+                        @csrf
+                        @foreach ($stay->data as $field => $value)<input type="hidden" name="{{ $field }}" value="{{ $value }}">@endforeach
+                        <input type="hidden" name="room_id" value="{{ $room->id }}">
+                        <button class="btn btn-primary">Review booking</button>
+                    </form>
+                    @else
+                    <a class="btn btn-primary" href="{{ route('login') }}">Sign in to book</a>
+                    @endauth
                 </div>
-            </div> 
-
-
-            @else
-            <?php array_push($empty_array, $item->id) ?>
-
-            @endif 
-           @endforeach
-
-           @if (count($rooms) == count($empty_array))
-           <p class="text-center text-danger">Sorry No Data Found</p>
-               
-           @endif
-
-
-
-        
-        </div>
+            </div>
+        </article>
+    @empty
+        <p>No rooms available for these dates.</p>
+    @endforelse
     </div>
-</div>
-<!-- Room Area End -->
-
-
-
-
-
-
+    <a href="/">Change dates</a>
+</main>
 @endsection
