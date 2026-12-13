@@ -1,0 +1,17 @@
+.env*
+.git
+vendor
+node_modules
+storage/logs/*
+storage/framework/views/*
+storage/framework/sessions/*
+storage/framework/cache/data/*
+bootstrap/cache/*.php
+public/upload/admin_images
+public/upload/user_images
+public/frontend/assets/php
+public/build
+database/sql
+tests
+*.sqlite
+*.log
