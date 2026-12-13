@@ -10,6 +10,18 @@ class RoomSearchTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_demo_seed_is_repeatable_and_renders_the_catalog(): void
+    {
+        $this->seed();
+        $this->seed();
+        $this->assertDatabaseCount('rooms', 3);
+        $this->assertDatabaseCount('room_numbers', 6);
+        $this->get('/')->assertOk()->assertSee('Garden Twin');
+        $this->get('/bookings?check_in=2099-02-04&check_out=2099-02-06&persion=04')
+            ->assertOk()->assertViewHas('rooms', fn ($rooms) =>
+                $rooms->pluck('type.name')->all() === ['Family Suite']);
+    }
+
     public function test_search_with_legacy_guest_count_shows_the_full_bdt_price(): void
     {
         $room = Room::create(['roomtype_id' => 1, 'price' => 3500, 'total_adult' => 2]);

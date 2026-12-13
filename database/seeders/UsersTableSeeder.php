@@ -2,39 +2,25 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use DB;
 use Illuminate\Support\Facades\Hash;
 
 class UsersTableSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        DB::table('users')->insert([
-
-            // Admin
-            [
-                'name' => 'Admin',
-                'email' => 'admin@gmail.com',
-                'password' => Hash::make('111'),
+        if (!app()->environment(['local', 'testing'])) {
+            return;
+        }
+        $password = env('QUICKSTAY_DEMO_ADMIN_PASSWORD');
+        if (is_string($password) && strlen($password) >= 16) {
+            User::firstOrCreate(['email' => 'desk@example.test'], [
+                'name' => 'Demo Desk',
+                'password' => Hash::make($password),
                 'role' => 'admin',
                 'status' => 'active',
-            ],
-
-            // User
-
-            [
-                'name' => 'User',
-                'email' => 'user@gmail.com',
-                'password' => Hash::make('111'),
-                'role' => 'user',
-                'status' => 'active',
-            ],
- 
-        ]);
+            ]);
+        }
     }
 }
