@@ -34,7 +34,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('user.profile')->with('status', 'profile-updated');
     }
 
     /**
@@ -47,6 +47,10 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        if (\App\Models\Booking::where('user_id', $user->id)->exists() || $user->role === 'admin') {
+            return back()->withErrors(['password' => 'Contact the property to close this account.'], 'userDeletion');
+        }
 
         Auth::logout();
 
