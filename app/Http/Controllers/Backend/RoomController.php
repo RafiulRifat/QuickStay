@@ -151,10 +151,12 @@ class RoomController extends Controller
 
     
     public function StoreRoomNumber(Request $request,$id){
+        $request->validate(['room_no' => 'required|string|max:32|unique:room_numbers,room_no', 'status' => 'required|in:Active,Inactive']);
+        $room = Room::findOrFail($id);
 
         $data = new RoomNumber();
         $data->rooms_id = $id;
-        $data->room_type_id = $request->room_type_id;
+        $data->room_type_id = $room->roomtype_id;
         $data->room_no = $request->room_no;
         $data->status = $request->status;
         $data->save();
@@ -179,7 +181,13 @@ class RoomController extends Controller
 
     public function UpdateRoomNumber(Request $request, $id){
 
-        $data = RoomNumber::find($id);
+        $data = RoomNumber::findOrFail($id);
+        $request->validate([
+            'room_no' => ['required', 'string', 'max:32', \Illuminate\Validation\Rule::unique('room_numbers')->ignore($data)],
+            'status' => 'required|in:Active,Inactive',
+        ]);
+        abort_if(\DB::table('unit_nights')->where('room_number_id', $id)
+            ->where('stay_date', '>=', now('Asia/Dhaka')->toDateString())->exists(), 409);
         $data->room_no = $request->room_no;
         $data->status = $request->status;
         $data->save();
@@ -196,7 +204,9 @@ class RoomController extends Controller
 
     public function DeleteRoomNumber($id){
 
-        RoomNumber::find($id)->delete();
+        abort_if(\DB::table('unit_nights')->where('room_number_id', $id)->exists()
+            || \DB::table('booking_room_lists')->where('room_number_id', $id)->exists(), 409);
+        RoomNumber::findOrFail($id)->delete();
 
         $notification = array(
             'message' => 'Room Number Deleted Successfully',
@@ -211,6 +221,8 @@ class RoomController extends Controller
 
 public function DeleteRoom(Request $request, $id)
 {
+    abort_if(\App\Models\Booking::where('rooms_id', $id)->exists()
+        || RoomNumber::where('rooms_id', $id)->exists(), 409, 'Remove unbooked units first or retain this category for historical stays.');
     $room = Room::find($id);
 
     if (!$room) {

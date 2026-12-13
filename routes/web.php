@@ -93,13 +93,13 @@ Route::controller(RoomTypeController::class)->group(function(){
 Route::controller(RoomController::class)->group(function(){
     Route::get('/edit/room/{id}', 'EditRoom')->name('edit.room');
     Route::post('/update/room/{id}', 'UpdateRoom')->name('update.room');
-    Route::get('/multi/image/delete/{id}', 'MultiImageDelete')->name('multi.image.delete');
+    Route::delete('/multi/image/delete/{id}', 'MultiImageDelete')->name('multi.image.delete');
     Route::post('/store/room/no/{id}', 'StoreRoomNumber')->name('store.room.no');
     Route::get('/edit/roomno/{id}', 'EditRoomNumber')->name('edit.roomno');
     Route::post('/update/roomno/{id}', 'UpdateRoomNumber')->name('update.roomno');
-    Route::get('/delete/roomno/{id}', 'DeleteRoomNumber')->name('delete.roomno');
+    Route::delete('/delete/roomno/{id}', 'DeleteRoomNumber')->name('delete.roomno');
     
-Route::get('/delete/room/{id}', [RoomController::class, 'deleteRoom'])->name('delete.room');
+Route::delete('/delete/room/{id}', [RoomController::class, 'deleteRoom'])->name('delete.room');
 });
  
 
@@ -165,7 +165,3 @@ Route::controller(BookingController::class)->group(function(){
 
 
 }); // End Group Auth Middleware
-
-
-
-   

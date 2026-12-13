@@ -65,7 +65,7 @@
 
                                 @foreach ($rooms as $roo)
                                 <a href="{{ route('edit.room', $roo->id) }}" class="btn btn-warning px-3 radius-30">Edit</a>
-                                <a href="{{ route('delete.room', $roo->id) }}" class="btn btn-danger px-3 radius-30" id="delete">Delete</a>
+                                <form class="d-inline" action="{{ route('delete.room', $roo->id) }}" method="post">@csrf @method('DELETE')<button type="submit" class="btn btn-danger">Delete</button></form>
                             @endforeach
 
                                

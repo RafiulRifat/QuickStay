@@ -40,5 +40,9 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseCount('unit_nights', 0);
         $this->assertDatabaseHas('bookings', ['stay_status' => 'cancelled']);
         $this->post('/booking/store', $request)->assertRedirect('/checkout');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/delete/room/'.$room->id)->assertStatus(405);
+        $this->delete('/delete/room/'.$room->id)->assertStatus(409);
+        $this->get('/booking/list')->assertOk()->assertSee($ref);
     }
 }
