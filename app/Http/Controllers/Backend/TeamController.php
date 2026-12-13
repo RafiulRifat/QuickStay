@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Team;
 use App\Models\BookArea;
 use Carbon\Carbon;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\ImageManager;
 
 class TeamController extends Controller
 {
@@ -25,7 +25,7 @@ class TeamController extends Controller
     public function StoreTeam(Request $request)
     {
         if ($request->file('image')) {
-            $name_gen = hexdec(uniqid()) . '.' . $request->file('image')->getClientOriginalExtension();
+            $name_gen = $request->file('image')->hashName();
             $request->file('image')->move(public_path('upload/team/'), $name_gen);
             $save_url = 'upload/team/' . $name_gen;
 
@@ -56,7 +56,7 @@ class TeamController extends Controller
         $team = Team::findOrFail($team_id);
 
         if ($request->file('image')) {
-            $name_gen = hexdec(uniqid()) . '.' . $request->file('image')->getClientOriginalExtension();
+            $name_gen = $request->file('image')->hashName();
             $request->file('image')->move(public_path('upload/team/'), $name_gen);
             $save_url = 'upload/team/' . $name_gen;
 
@@ -108,7 +108,7 @@ class TeamController extends Controller
 
         // Validate image input
         $request->validate([
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         // Initialize file path
@@ -119,7 +119,7 @@ class TeamController extends Controller
             // Store the image using Laravel's store() method
             try {
                 $image = $request->file('image');
-                $name_gen = hexdec(uniqid()) . '.' . $image->getClientOriginalExtension();
+                $name_gen = $image->hashName();
                 // Save image to public/bookarea folder
                 $save_url = $image->storeAs('public/bookarea', $name_gen);
             } catch (\Exception $e) {

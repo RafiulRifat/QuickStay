@@ -8,7 +8,7 @@ use App\Models\Room;
 use App\Models\RoomType;
 use App\Models\Facility;
 use App\Models\MultiImage;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\ImageManager;
 use Carbon\Carbon;
 use App\Models\RoomNumber;
 
@@ -45,8 +45,8 @@ class RoomController extends Controller
         if($request->file('image')){
 
         $image = $request->file('image');
-        $name_gen = hexdec(uniqid()).'.'.$image->getClientOriginalExtension();
-        Image::make($image)->resize(550,850)->save('upload/roomimg/'.$name_gen);
+        $name_gen = $image->hashName();
+        ImageManager::gd()->read($image->getPathname())->scaleDown(width: 1440)->save(public_path('upload/roomimg/'.$name_gen));
         $room['image'] = $name_gen; 
         }
 
@@ -86,8 +86,8 @@ class RoomController extends Controller
                     }
                     if(!empty($files)){
                         foreach($files as $file){
-                            $imgName = date('YmdHi').$file->getClientOriginalName();
-                            $file->move('upload/roomimg/multi_img/',$imgName);
+                            $imgName = $file->hashName();
+                            $file->move(public_path('upload/roomimg/multi_img/'), $imgName);
                             $subimage['multi_img'] = $imgName;
         
                             $subimage = new MultiImage();
@@ -116,7 +116,7 @@ class RoomController extends Controller
 
         if($deletedata){
 
-            $imagePath = $deletedata->multi_img;
+            $imagePath = public_path('upload/roomimg/multi_img/'.basename($deletedata->multi_img));
 
             // Check if the file exists before unlinking 
             if (file_exists($imagePath)) {
