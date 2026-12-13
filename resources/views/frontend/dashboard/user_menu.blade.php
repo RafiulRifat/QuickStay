@@ -26,7 +26,7 @@ $profileData = App\Models\User::find($id);
     <a href="{{ route('user.change.password') }}">Change Password</a>
 </li>
 <li>
-<a href="#">Booking Details </a>
+<a href="{{ route('reservations') }}">My reservations</a>
 </li>
 <li>
 

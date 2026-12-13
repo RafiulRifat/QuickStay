@@ -97,6 +97,33 @@ class BookingController extends Controller
         return view('frontend.checkout.receipt', compact('booking'));
     }
 
+    public function history(Request $request)
+    {
+        $bookings = Booking::where('user_id', $request->user()->id)->whereNotNull('reference')
+            ->latest('id')->paginate(15);
+        return view('frontend.checkout.history', compact('bookings'));
+    }
+
+    public function cancel(Request $request, string $reference)
+    {
+        $request->validate(['confirm' => 'accepted']);
+        $owned = Booking::where('user_id', $request->user()->id)->where('reference', $reference)->firstOrFail();
+        DB::transaction(function () use ($owned) {
+            Room::lockForUpdate()->findOrFail($owned->rooms_id);
+            $booking = Booking::lockForUpdate()->findOrFail($owned->id);
+            if ($booking->stay_status === 'cancelled') {
+                return;
+            }
+            abort_unless($booking->stay_status === 'confirmed' && $booking->payment_status === 'unpaid'
+                && $booking->check_in > now('Asia/Dhaka')->toDateString(), 409);
+            foreach (['unit_nights', 'booking_room_lists', 'room_booked_dates'] as $table) {
+                DB::table($table)->where('booking_id', $booking->id)->delete();
+            }
+            $booking->update(['stay_status' => 'cancelled']);
+        }, 3);
+        return redirect()->route('receipt', $reference);
+    }
+
     public function BookingList()
     {
         $allData = Booking::latest('id')->paginate(25);

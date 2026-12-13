@@ -31,5 +31,13 @@ class CheckoutTest extends TestCase
         $this->get(route('receipt', $ref))->assertOk()->assertSee('6,000.00');
         $this->actingAs(User::factory()->create())->get(route('receipt', $ref))->assertNotFound();
         $this->post('/booking/store', $request)->assertSessionHasErrors('room_id');
+        $this->post(route('cancel', $ref), ['confirm' => 'on'])->assertNotFound();
+        $this->actingAs($guest)->get('/reservations')->assertSee($ref);
+        foreach ([1, 2] as $retry) {
+            $this->post(route('cancel', $ref), ['confirm' => 'on'])->assertRedirect(route('receipt', $ref));
+        }
+        $this->assertDatabaseCount('unit_nights', 0);
+        $this->assertDatabaseHas('bookings', ['stay_status' => 'cancelled']);
+        $this->post('/booking/store', $request)->assertRedirect('/checkout');
     }
 }

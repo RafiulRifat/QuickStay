@@ -8,7 +8,7 @@
             <tbody>
             @forelse($allData as $booking)
                 <tr>
-                    <td>{{ $booking->code }}</td>
+                    <td>{{ $booking->code }} · {{ $booking->stay_status ?? 'Legacy' }}</td>
                     <td>{{ $booking->name }}</td>
                     <td>{{ $booking->check_in }}</td>
                     <td>{{ $booking->check_out }}</td>

@@ -6,6 +6,7 @@
     <p>{{ $draft['check_in'] }} – {{ $draft['check_out'] }} · {{ $draft['number_of_rooms'] }} room(s) · {{ $draft['persion'] }} guest(s)</p>
     <h3>Pay at the hotel · BDT {{ number_format($draft['total']/100, 2) }}</h3>
     <p>No payment is taken online. Your room is reserved only after confirmation.</p>
+    <p>Free cancellation before the arrival date, Bangladesh time. Contact the hotel for same-day changes.</p>
     @foreach($errors->all() as $message)<p role="alert">{{ $message }}</p>@endforeach
     <form method="post" action="{{ route('checkout.confirm') }}">
         @csrf
