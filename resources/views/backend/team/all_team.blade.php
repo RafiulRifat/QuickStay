@@ -56,7 +56,7 @@
                             <td>{{ $item->facebook }}</td>
                             <td>
                             <a href="{{ route('edit.team',$item->id) }}" class="btn btn-warning px-3 radius-30"> Edit</a>
-                            <a href="{{ route('delete.team',$item->id) }}" class="btn btn-danger px-3 radius-30" id="delete"> Delete</a>
+                            <form method="POST" action="{{ route('delete.team',$item->id) }}" class="d-inline">@csrf @method('DELETE') <button class="btn btn-danger" type="submit">Delete</button></form>
                             </td>
                         </tr>
                         @endforeach 

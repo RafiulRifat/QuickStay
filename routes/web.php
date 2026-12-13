@@ -31,9 +31,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [UserController::class, 'UserProfile'])->name('user.profile');
     Route::post('/profile/store', [UserController::class, 'UserStore'])->name('profile.store');
     Route::get('/user/logout', [UserController::class, 'UserLogout'])->name('user.logout');
-});  Route::get('/user/change/password', [UserController::class, 'UserChangePassword'])->name('user.change.password');
+    Route::get('/user/change/password', [UserController::class, 'UserChangePassword'])->name('user.change.password');
 Route::post('/password/change/password', [UserController::class, 'ChangePasswordStore'])->name('password.change.store');
 
+});
 require __DIR__.'/auth.php';
 
 // Admin Group Middleware 
@@ -64,7 +65,7 @@ Route::middleware(['auth','roles:admin'])->group(function(){
        Route::post('/team/store', 'StoreTeam')->name('team.store');
        Route::get('/edit/team/{id}', 'EditTeam')->name('edit.team');
        Route::post('/team/update', 'UpdateTeam')->name('team.update');
-       Route::get('/delete/team/{id}', 'DeleteTeam')->name('delete.team');
+       Route::delete('/delete/team/{id}', 'DeleteTeam')->name('delete.team');
    
    });
    /// Book Area ALL Route
@@ -148,7 +149,7 @@ Route::controller(BookingController::class)->group(function(){
  /// Admin Booking All Route 
  Route::controller(BookingController::class)->group(function(){
  
-    Route::get('/booking/list', 'BookingList')->name('booking.list');
+    Route::get('/booking/list', 'BookingList')->middleware('roles:admin')->name('booking.list');
     
       
 });

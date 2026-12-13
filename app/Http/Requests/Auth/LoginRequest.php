@@ -49,7 +49,7 @@ class LoginRequest extends FormRequest
         ->first();
 
 
-        if (!$user || !Hash::check($this->password, $user->password)) {
+        if (!$user || $user->status !== 'active' || !Hash::check($this->password, $user->password)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -89,6 +89,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return hash('sha256', Str::lower(trim($this->input('login'))).'|'.$this->ip());
     }
 }

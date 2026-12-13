@@ -23,7 +23,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'login' => $user->email,
             'password' => 'password',
         ]);
 
@@ -36,7 +36,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $this->post('/login', [
-            'email' => $user->email,
+            'login' => $user->email,
             'password' => 'wrong-password',
         ]);
 
@@ -50,6 +50,21 @@ class AuthenticationTest extends TestCase
         $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
+    }
+
+    public function test_inactive_users_cannot_sign_in(): void
+    {
+        $user = User::factory()->create(['status' => 'inactive']);
+        $this->post('/login', ['login' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('login');
+        $this->assertGuest();
+    }
+
+    public function test_guest_cannot_access_staff_booking_list(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'user']))
+            ->get('/booking/list')->assertRedirect('/dashboard');
+        $this->get('/delete/team/1')->assertStatus(405);
     }
 }
