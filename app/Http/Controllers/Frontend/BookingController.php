@@ -104,6 +104,9 @@ class BookingController extends Controller
                 \App\Services\Hotel::log('desk.'.$draft['channel'],$ref);
             }
             $this->assign($booking,$stay,$units);
+            if (!$desk && $user?->hasVerifiedEmail() && config('services.hotel.confirmations')) {
+                \App\Jobs\SendStayConfirmation::dispatch($ref)->onConnection('database');
+            }
         }, 3);
         if (!$user) {
             $refs=$request->session()->get('guest_receipts',[]);

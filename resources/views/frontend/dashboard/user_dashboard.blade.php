@@ -8,6 +8,12 @@
                 <a class="action mb-4" href="/operations">{{ __('Operations') }}</a>
             @endif
             <h1>{{ __('My reservations') }}</h1>
+            @if(config('services.hotel.confirmations') && config('mail.default')!=='array' && !auth()->user()->hasVerifiedEmail())
+                <form action="{{ route('verification.send') }}" method="POST">@csrf
+                    <button class="action">{{ __('Verify email for booking confirmations') }}</button>
+                    @if(session('status')==='verification-link-sent')<p>{{ __('Check your email.') }}</p>@endif
+                </form>
+            @endif
             @php($stays = \App\Models\Booking::where('user_id',auth()->id())->whereNotNull('reference'))
             @php($points = (int)floor((clone $stays)->where('stay_status','checked_out')->where('payment_status','paid')->sum('total_paisa')/10000))
             @php($upcoming = (clone $stays)->whereIn('stay_status',['confirmed','checked_in'])->where('check_out','>=',now('Asia/Dhaka')->toDateString())->orderBy('check_in')->first())

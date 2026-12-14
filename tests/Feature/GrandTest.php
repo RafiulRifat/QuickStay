@@ -45,6 +45,18 @@ class GrandTest extends TestCase
         $this->assertDatabaseHas('bookings',['reference'=>$reference,'check_in'=>'2099-04-02']);
     }
 
+    public function test_opt_in_confirmation_is_queued_once_for_a_verified_guest(): void
+    {
+        config(['services.hotel.confirmations'=>true]);
+        $this->seed();
+        $this->actingAs(User::factory()->create());
+        $this->post('/booking/store',['room_id'=>1,'check_in'=>'2099-05-10','check_out'=>'2099-05-11']);
+        $data=['name'=>'Demo','terms'=>'on','reference'=>session('book_date.reference'),'phone'=>'01700000000'];
+        $this->post('/checkout',$data)->assertRedirect();
+        $this->post('/checkout',$data)->assertRedirect();
+        $this->assertDatabaseCount('jobs',1);
+    }
+
     public function test_venue_limits_and_staff_scope(): void
     {
         $this->seed();
