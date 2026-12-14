@@ -252,5 +252,12 @@
     "These dates do not qualify for this offer.": "এই তারিখে অফারটি প্রযোজ্য নয়।",
     "Weekend": "সাপ্তাহিক ছুটি",
     "Extended": "দীর্ঘমেয়াদি",
-    "Boishakh": "বৈশাখ"
+    "Boishakh": "বৈশাখ",
+    "Or continue as a guest. Keep this browser session to view your receipt.": "অথবা অতিথি হিসেবে চালিয়ে যান। রসিদ দেখতে এই ব্রাউজার সেশন চালু রাখুন।",
+    "Guest checkout. Print your receipt before signing in or leaving this browser.": "অতিথি বুকিং। লগইন বা ব্রাউজার বন্ধ করার আগে রসিদ প্রিন্ট করুন।",
+    "Current password": "বর্তমান পাসওয়ার্ড",
+    "New password": "নতুন পাসওয়ার্ড",
+    "Photo": "ছবি",
+    "Phone": "ফোন",
+    "Address": "ঠিকানা"
 }

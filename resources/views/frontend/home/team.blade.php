@@ -7,7 +7,7 @@
             <article class="col-sm-6 col-lg-3">
                 <img src="{{ asset($member->image) }}" class="img-fluid rounded" loading="lazy" alt="{{ $member->name }}">
                 <h3>{{ $member->name }}</h3>
-                <p>{{ $member->postion }}</p>
+                <p>{{ $member->position }}</p>
                 @if(str_starts_with((string)$member->facebook,'https://'))
                     <a href="{{ $member->facebook }}" rel="noopener noreferrer">Facebook</a>
                 @endif

@@ -31,13 +31,15 @@ class UserController extends Controller
         $id = Auth::user()->id;
         $data = User::find($id);
         $data->name = $request->name;
+        if ($data->email !== $request->email) $data->email_verified_at=null;
         $data->email = $request->email;
         $data->phone = $request->phone;
         $data->address = $request->address;
 
         if($request->file('photo')){
             $file = $request->file('photo');
-            @unlink(public_path('upload/user_images/'.$data->photo));
+            $previous=public_path('upload/user_images/'.basename($data->photo??''));
+            if (is_file($previous)) unlink($previous);
             $filename = $file->hashName();  
             $file->move(public_path('upload/user_images'),$filename);
             $data['photo'] = $filename;
@@ -87,8 +89,8 @@ class UserController extends Controller
 
         // Validation 
         $request->validate([
-            'old_password' => 'required',
-            'new_password' => 'required|confirmed'
+            'old_password' => 'required|string',
+            'new_password' => 'required|string|min:8|confirmed'
         ]);
 
         if(!Hash::check($request->old_password, auth::user()->password)){

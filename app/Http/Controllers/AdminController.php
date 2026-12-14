@@ -29,7 +29,7 @@ public function AdminLogout(Request $request){
 
 public function AdminLogin(){
 
-    return view('admin.admin_login');
+    return redirect('/login');
 
 }// End Method 
 public function AdminProfile(){
@@ -42,13 +42,16 @@ public function AdminProfile(){
 public function AdminProfileStore(Request $request){
         $id = Auth::user()->id;
         $data = User::find($id);
+        $request->validate(['name'=>'required|string|max:100','email'=>['required','email','lowercase','max:255',\Illuminate\Validation\Rule::unique('users')->ignore($id)],'phone'=>'nullable|string|max:32','address'=>'nullable|string|max:255']);
         $data->name = $request->name;
+        if ($data->email !== $request->email) $data->email_verified_at=null;
         $data->email = $request->email;
         $data->phone = $request->phone;
         $data->address = $request->address;
         if($request->file('photo')){
             $file = $request->file('photo');
-            @unlink(public_path('upload/admin_images/'.$data->photo));
+            $previous=public_path('upload/admin_images/'.basename($data->photo??''));
+            if (is_file($previous)) unlink($previous);
             $filename = $file->hashName();  
             $file->move(public_path('upload/admin_images'),$filename);
             $data['photo'] = $filename;
@@ -70,8 +73,8 @@ public function AdminProfileStore(Request $request){
     public function AdminPasswordUpdate(Request $request){
         // Validation 
         $request->validate([
-            'old_password' => 'required',
-            'new_password' => 'required|confirmed'
+            'old_password' => 'required|string',
+            'new_password' => 'required|string|min:8|confirmed'
         ]);
         if(!Hash::check($request->old_password, auth::user()->password)){
             $notification = array(

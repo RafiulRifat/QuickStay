@@ -24,6 +24,7 @@ class TeamController extends Controller
 
     public function StoreTeam(Request $request)
     {
+        $request->validate(['name'=>'required|string|max:100','position'=>'required|string|max:100','facebook'=>'required|url:https|max:255','image'=>$request->routeIs('team.store')?'required|image':'nullable|image']);
         if ($request->file('image')) {
             $name_gen = $request->file('image')->hashName();
             $request->file('image')->move(public_path('upload/team/'), $name_gen);
@@ -55,6 +56,7 @@ class TeamController extends Controller
         $team_id = $request->id;
         $team = Team::findOrFail($team_id);
 
+        $request->validate(['name'=>'required|string|max:100','position'=>'required|string|max:100','facebook'=>'required|url:https|max:255','image'=>$request->routeIs('team.store')?'required|image':'nullable|image']);
         if ($request->file('image')) {
             $name_gen = $request->file('image')->hashName();
             $request->file('image')->move(public_path('upload/team/'), $name_gen);
@@ -81,8 +83,8 @@ class TeamController extends Controller
     public function DeleteTeam($id)
     {
         $item = Team::findOrFail($id);
-        $img = $item->image;
-        unlink($img);
+        $img = public_path('upload/team/'.basename($item->image));
+        if (!env('VERCEL') && is_file($img)) unlink($img);
 
         Team::findOrFail($id)->delete();
 
