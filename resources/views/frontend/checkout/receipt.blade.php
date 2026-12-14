@@ -7,7 +7,8 @@
     <p>{{ $booking->number_of_rooms }} {{ __('room(s)') }} · {{ $booking->persion }} {{ __('guest(s)') }}</p>
     @php($package = json_decode($booking->package ?? '{}',true))
     <div class="panel">
-        <h2>{{ __('Invoice') }}</h2>
+        <div class="spread"><h2>{{ __('Invoice') }}</h2><canvas hidden id="receipt-code" aria-label="{{ __('Booking') }} QR"></canvas></div>
+        <script src="/build/receipt.js" defer></script>
         @if($package)
             <p>{{ __(ucfirst($package['plan'])) }} · {{ $package['children'] }} {{ __('Children') }}</p>
             @foreach($package['lines'] as $label=>$amount)

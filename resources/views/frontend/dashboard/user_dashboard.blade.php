@@ -8,6 +8,21 @@
                 <a class="action mb-4" href="/operations">{{ __('Operations') }}</a>
             @endif
             <h1>{{ __('My reservations') }}</h1>
+            @php($stays = \App\Models\Booking::where('user_id',auth()->id())->whereNotNull('reference'))
+            @php($points = (int)floor((clone $stays)->where('stay_status','checked_out')->where('payment_status','paid')->sum('total_paisa')/10000))
+            @php($upcoming = (clone $stays)->whereIn('stay_status',['confirmed','checked_in'])->where('check_out','>=',now('Asia/Dhaka')->toDateString())->orderBy('check_in')->first())
+            @if($upcoming)
+                <a class="panel tile" href="{{ route('receipt',$upcoming->reference) }}">
+                    <span class="kicker">{{ __('Next stay') }}</span>
+                    <h3>{{ $upcoming->check_in }} – {{ $upcoming->check_out }} ↗</h3>
+                    BDT {{ number_format($upcoming->total_paisa/100,2) }} · {{ __($upcoming->stay_status) }}
+                </a>
+            @endif
+            <div class="panel">
+                <span class="kicker">{{ __('Guest rewards') }} · {{ $points>=1000?'Gold':($points>=250?'Silver':'Classic') }}</span>
+                <strong>{{ $points }} {{ __('points') }}</strong>
+                <p>{{ __('One demo point per BDT 100 on paid, completed stays. Silver at 250 and Gold at 1,000. No cash value.') }}</p>
+            </div>
             <div class="row g-3">
                 @foreach(['confirmed', 'cancelled', 'checked_in', 'checked_out'] as $status)
                     <div class="col-6">
