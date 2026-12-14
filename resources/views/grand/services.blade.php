@@ -16,6 +16,9 @@
     <div class="grid">
     @foreach($menu as $title=>[$price,$slots,$limit])
         <article class="panel">
+            @if($service==='dining')
+                <img loading="lazy" class="photo mb-3" src="/frontend/assets/img/restaurant/{{ ['breakfast-img1','lunch-img2','dinner-img3','drink-img2','dinner-img1','breakfast-img3'][$loop->index] }}.jpg" alt="">
+            @endif
             <h3>{{ __($title) }}</h3>
             <p>{{ __('Capacity') }} {{ $limit }} · BDT {{ number_format($price) }} / {{ __('person') }}</p>
             <form method="post" action="/services/{{ $service }}" oninput="this.estimate.value='BDT '+(this.party.value * {{ $price }}).toLocaleString()">

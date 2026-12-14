@@ -49,3 +49,8 @@ html[lang=bn] *{font-family:'Noto Sans Bengali',sans-serif;letter-spacing:normal
 @media(max-width:1280px){header .wrap{height:auto;flex-wrap:wrap;padding-block:18px}header nav{width:100%;order:3;overflow:auto;white-space:nowrap;gap:22px}}
 @media(max-width:680px){.panel.spread{display:block}.stat select{max-width:56%}.wrap .grid{grid-template-columns:minmax(0,1fr)}}
 @media print{.panel{break-inside:avoid}.sheet{overflow:visible}}
+
+.calendar{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px}
+.calendar>*{border:1px solid var(--line);padding:9px;text-decoration:none;text-align:center}.calendar small{display:block;font-size:11px}
+.calendar a:hover,.calendar a:focus{background:var(--ink);color:white}.calendar span{background:#eee;color:#555}
+@media(max-width:400px){.actions{gap:9px;font-size:11px}header .wrap{gap:10px}.brand{font-size:19px}.searchbar input{font-size:13px}}

@@ -60,9 +60,16 @@
 @include('frontend.home.room_area_two')
 @include('frontend.home.team')
 <section class="wrap">
+    <h2>{{ __('Explore Dhaka') }}</h2>
+    <p>{{ __('From the airport, follow Airport Road towards Banani and Gulshan. Allow extra time in traffic.') }}</p>
+    <div class="spread mb-5">
+    @foreach(['Gulshan Lake Park','Hatirjheel','Lalbagh Fort','Ahsan Manzil'] as $spot)
+        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($spot.' Dhaka') }}">{{ $spot }} ↗</a>
+    @endforeach
+    </div>
     <h2>{{ __('Booking information') }}</h2>
     <p>{{ __('No payment is taken online. Your room is reserved only after confirmation.') }}</p>
-    <p>{{ __('Free cancellation before the arrival date, Bangladesh time. Contact the hotel for same-day changes.') }}</p>
+    <p>{{ __('Flexible and breakfast rates can be cancelled before arrival day. Advance rates cannot be cancelled.') }}</p>
 </section>
 </main>
 @endsection

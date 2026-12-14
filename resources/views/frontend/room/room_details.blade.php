@@ -9,11 +9,29 @@
             <p>{{ $roomdetails->total_adult }} {{ __('adults per room') }} · {{ $roomdetails->bed_style }} · {{ $roomdetails->view }}</p>
             <ul>@foreach($facility as $fac)<li>{{ $fac->facility_name }}</li>@endforeach</ul>
             @foreach($multiImage as $image)<img loading="lazy" class="img-fluid rounded my-1" src="{{ asset('upload/roomimg/multi_img/'.$image->multi_img) }}" alt="{{ $roomdetails->type?->name }}">@endforeach
+            <section class="panel">
+                <h3>{{ __('Nightly availability') }}</h3>
+                <p>{{ __('Select a date for one night. Adjust your stay before checkout.') }}</p>
+                <div class="calendar">
+                @foreach($calendar as $date=>$left)
+                    @php($day = \Carbon\Carbon::parse($date))
+                    @if($left)
+                        <a href="{{ route('search_room_details',['id'=>$roomdetails->id,'check_in'=>$date,'check_out'=>$day->copy()->addDay()->toDateString(),'from'=>array_key_first($calendar)]+request()->only('children','persion','number_of_rooms','coupon')) }}#reserve">
+                            {{ $day->format('d M') }}<small>{{ $left }} {{ __('available') }}</small>
+                        </a>
+                    @else<span>{{ $day->format('d M') }}<small>{{ __('Full') }}</small></span>@endif
+                @endforeach
+                </div>
+                <div class="spread mt-3">
+                    <a href="{{ request()->fullUrlWithQuery(['from'=>$first->copy()->subDays(14)->toDateString()]) }}">← {{ __('Earlier') }}</a>
+                    <a href="{{ request()->fullUrlWithQuery(['from'=>$first->copy()->addDays(14)->toDateString()]) }}">{{ __('Later') }} →</a>
+                </div>
+            </section>
             @auth
             <form method="post" action="/saved/{{ $roomdetails->id }}">@csrf<button class="action">{{ __('Save room') }}</button></form>
             @endauth
         </article>
-        <aside class="col-lg-5">
+        <aside id="reserve" class="col-lg-5">
             <div class="border rounded p-4">
                 <h2>BDT {{ number_format($roomdetails->price,2) }} / {{ __('night(s)') }}</h2>
                 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
