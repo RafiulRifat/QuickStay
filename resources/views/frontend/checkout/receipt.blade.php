@@ -7,7 +7,7 @@
     <p>{{ $booking->number_of_rooms }} {{ __('room(s)') }} · {{ $booking->persion }} {{ __('guest(s)') }}</p>
     @php($package = json_decode($booking->package ?? '{}',true))
     <div class="panel">
-        <div class="spread"><h2>{{ __('Invoice') }}</h2><canvas hidden id="receipt-code" aria-label="{{ __('Booking') }} QR"></canvas></div>
+        <div class="spread"><h2>{{ __('Invoice') }}</h2>@auth<canvas hidden id="receipt-code" aria-label="{{ __('Booking') }} QR"></canvas>@endauth</div>
         <script src="/build/receipt.js" defer></script>
         @if($package)
             <p>{{ __(ucfirst($package['plan'])) }} · {{ $package['children'] }} {{ __('Children') }}</p>
@@ -27,6 +27,7 @@
     @if($booking->stay_status === 'confirmed')
         <p>{{ __('Pay at the hotel') }} · BDT {{ number_format($booking->total_paisa/100, 2) }}</p>
         @if((json_decode($booking->package ?? '{}',true)['plan'] ?? '') !== 'advance' && $booking->check_in > now('Asia/Dhaka')->toDateString() && $booking->payment_status === 'unpaid')
+        @auth
         <details class="panel no-print"><summary>{{ __('Change dates') }}</summary>
         <form method="post" action="/reservations/{{ $booking->reference }}/dates">@csrf
             @foreach(['check_in'=>'Arrival','check_out'=>'Departure'] as $field=>$label)
@@ -34,6 +35,7 @@
             @endforeach
             <button class="action">{{ __('Review new price') }}</button>
         </form></details>
+        @endauth
         <form method="post" action="{{ route('cancel', $booking->reference) }}" class="mb-4">
             @csrf
             <label><input type="checkbox" required name="confirm"> {{ __('Release all rooms for this stay. No fee applies.') }}</label>
@@ -50,7 +52,7 @@
         <button class="action">{{ __('Submit review') }}</button>
     </form>
     @endif
-    <a href="{{ route('reservations') }}">{{ __('My reservations') }}</a> ·
+    @auth<a href="{{ route('reservations') }}">{{ __('My reservations') }}</a> · @endauth
     <a href="/">{{ __('Home') }}</a>
 </main>
 @endsection

@@ -33,7 +33,7 @@
                         <button class="btn btn-primary">{{ __('Review booking') }}</button>
                     </form>
                     @else
-                    <a class="btn btn-primary" href="{{ route('search_room_details',['id'=>$room->id]+$stay->data) }}">{{ __('Sign in to book') }}</a>
+                    <a class="btn btn-primary" href="{{ route('search_room_details',['id'=>$room->id]+$stay->data) }}">{{ __('Review booking') }}</a>
                     @endauth
                 </div>
             </div>

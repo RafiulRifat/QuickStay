@@ -141,13 +141,7 @@ Route::middleware(['auth'])->group(function(){
 Route::controller(BookingController::class)->group(function(){
 
    Route::post('/reservations/{reference}/dates','move')->whereUuid('reference');
-   Route::post('/reservations/{reference}/simulate','simulate')->whereUuid('reference')->middleware('throttle:12,1');
-   Route::get('/checkout/', 'Checkout')->name('checkout');
-   Route::post('/checkout', 'CheckoutStore')->name('checkout.confirm');
-   Route::get('/reservations/{reference}', 'receipt')->whereUuid('reference')->name('receipt');
    Route::get('/reservations', 'history')->name('reservations');
-   Route::post('/reservations/{reference}/cancel', 'cancel')->whereUuid('reference')->name('cancel');
-   Route::post('/booking/store/', 'BookingStore')->name('user_booking_store');
 
 
 });
@@ -174,7 +168,7 @@ Route::controller(BookingController::class)->group(function(){
 Route::controller(\App\Http\Controllers\ConciergeController::class)->group(function(){
     Route::get('/services/{service}', 'catalogue');
     Route::middleware('auth')->group(function(){
-        Route::post('/services/{service}', 'order')->middleware('throttle:20,1');
+        Route::post('/services/{service}', 'order')->middleware('throttle:20,1,services');
         Route::post('/orders/{id}', 'respond')->whereNumber('id');
         Route::match(['post','delete'],'/saved/{room}', 'save');
         Route::post('/reservations/{reference}/review','review')->whereUuid('reference');
@@ -189,4 +183,13 @@ Route::middleware('auth')->prefix('operations')->controller(\App\Http\Controller
     Route::post('/reviews/{id}','publish')->whereNumber('id');
     Route::post('/rates','rates');
     Route::post('/access','assign');
+});
+
+Route::controller(BookingController::class)->middleware('throttle:40,1,stay')->group(function () {
+   Route::post('/reservations/{reference}/simulate','simulate')->whereUuid('reference')->middleware('throttle:12,1,simulation');
+   Route::get('/checkout/', 'Checkout')->name('checkout');
+   Route::post('/checkout', 'CheckoutStore')->name('checkout.confirm');
+   Route::get('/reservations/{reference}', 'receipt')->whereUuid('reference')->name('receipt');
+   Route::post('/reservations/{reference}/cancel', 'cancel')->whereUuid('reference')->name('cancel');
+   Route::post('/booking/store/', 'BookingStore')->name('user_booking_store');
 });

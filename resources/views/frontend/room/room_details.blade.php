@@ -41,7 +41,10 @@
             <div class="border rounded p-4">
                 <h2>BDT {{ number_format($roomdetails->price,2) }} / {{ __('night(s)') }}</h2>
                 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
-                @auth
+                @guest
+                    <a href="/login">{{ __('Sign in to book') }}</a>
+                    <p>{{ __('Or continue as a guest. Keep this browser session to view your receipt.') }}</p>
+                @endguest
                 <form method="post" action="{{ route('user_booking_store') }}">
                     @csrf
                     <input type="hidden" name="room_id" value="{{ $roomdetails->id }}">
@@ -73,9 +76,7 @@
 <label>{{ __('Promotion code') }} <input name="coupon" class="form-control mb-3" maxlength="32" value="{{ old('coupon',request('coupon')) }}"></label>
                     <button class="btn btn-primary">{{ __('Review booking') }}</button>
                 </form>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-primary">{{ __('Sign in to book') }}</a>
-                @endauth
+
             </div>
         </aside>
     </div>

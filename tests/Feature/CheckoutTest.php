@@ -11,6 +11,26 @@ class CheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_guest_can_only_view_and_cancel_their_own_session_receipt(): void
+    {
+        $this->seed();
+        $input=['room_id'=>1,'check_in'=>'2099-04-01','check_out'=>'2099-04-03'];
+        $this->post('/booking/store',$input)->assertRedirect('/checkout');
+        $this->get('/checkout')->assertOk();
+        $reference=session('book_date.reference');
+        $contact=compact('reference')+['terms'=>'on','phone'=>'01700000000','name'=>'Guest'];
+        $this->post('/checkout',$contact)->assertRedirect(route('receipt',$reference));
+        $this->post('/checkout',$contact)->assertRedirect(route('receipt',$reference));
+        $this->assertDatabaseCount('bookings',1);
+        $this->get(route('receipt',$reference))->assertOk()->assertSee('Guest');
+        $refs=session('guest_receipts');
+        $this->flushSession();
+        $this->get(route('receipt',$reference))->assertNotFound();
+        $this->post(route('cancel',$reference),['confirm'=>'on'])->assertNotFound();
+        $this->withSession(['guest_receipts'=>$refs])->post(route('cancel',$reference),['confirm'=>'on'])->assertRedirect();
+        $this->assertDatabaseCount('unit_nights',0);
+    }
+
     public function test_checkout_reserves_every_night_once_and_protects_the_receipt(): void
     {
         $room = Room::create(['roomtype_id' => 1, 'price' => '3000', 'total_adult' => 2]);

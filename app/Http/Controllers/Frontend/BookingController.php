@@ -13,6 +13,16 @@ use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
+    private function owned(Request $request, string $reference)
+    {
+        $query=Booking::where('reference',$reference);
+        if ($user=$request->user()) {
+            return $query->where('user_id',$user->id);
+        }
+        abort_unless(in_array($reference,$request->session()->get('guest_receipts',[]),true),404);
+        return $query->whereNull('user_id')->where('channel','guest');
+    }
+
     public function BookingStore(Request $request)
     {
         $stay = Stay::from($request->all());
@@ -30,7 +40,7 @@ class BookingController extends Controller
         $quote = $stay->quote($room, $options);
         $request->session()->put('book_date', $stay->data + [
             'channel'=>$channel,'room_id' => $room->id, 'total' => $quote['total'], 'quote'=>$quote,
-            'reference' => (string) Str::uuid(), 'user_id' => $request->user()->id,
+            'reference' => (string) Str::uuid(), 'user_id' => $request->user()?->id,
         ]);
         return redirect()->route('checkout');
     }
@@ -38,7 +48,7 @@ class BookingController extends Controller
     public function Checkout(Request $request)
     {
         $draft = $request->session()->get('book_date');
-        if (!isset($draft['quote']) || $draft['user_id'] !== $request->user()->id) {
+        if (!isset($draft['quote']) || $draft['user_id'] !== $request->user()?->id) {
             return redirect('/');
         }
         $room = Room::with('type')->findOrFail($draft['room_id']);
@@ -55,11 +65,11 @@ class BookingController extends Controller
         $user = $request->user();
         $ref = $contact['reference'];
         $receipt = redirect()->route('receipt', $ref);
-        if (Booking::where('reference', $ref)->where('user_id', $user->id)->exists()) {
+        if (($user || in_array($ref,$request->session()->get('guest_receipts',[]),true)) && $this->owned($request,$ref)->exists()) {
             return $receipt;
         }
         $draft = $request->session()->get('book_date');
-        abort_unless(isset($draft['quote']) && $draft['reference'] === $ref && $draft['user_id'] === $user->id, 409);
+        abort_unless(isset($draft['quote']) && $draft['reference'] === $ref && $draft['user_id'] === $user?->id, 409);
         $desk = ($draft['channel'] ?? 'online')!=='online';
         if ($desk) {
             abort_unless(\App\Services\Hotel::can('reception'),403);
@@ -82,9 +92,9 @@ class BookingController extends Controller
             $subtotal = (float) $room->price * $qty * count($stay->dates);
             $booking = Booking::create(collect($stay->data)->except('children')->all() + [
                 'package'=>json_encode($quote, JSON_THROW_ON_ERROR), 'requests'=>$contact['requests'] ?? null,
-                'channel'=>$draft['channel'] ?? 'online',
-                'rooms_id' => $room->id, 'user_id' => $desk ? null : $user->id, 'reference' => $ref, 'code' => $ref,
-                'name' => $contact['name'], 'email' => $desk ? null : $user->email,
+                'channel'=>$user ? ($draft['channel'] ?? 'online') : 'guest',
+                'rooms_id' => $room->id, 'user_id' => $desk ? null : $user?->id, 'reference' => $ref, 'code' => $ref,
+                'name' => $contact['name'], 'email' => $desk ? null : $user?->email,
                 'phone' => str_starts_with($contact['phone'], '0') ? '+88'.$contact['phone'] : $contact['phone'],
                 'stay_status' => 'confirmed', 'payment_status' => 'unpaid', 'payment_method' => 'at_property',
                 'total_night' => count($stay->dates), 'actual_price' => $room->price, 'subtotal' => $subtotal,
@@ -95,6 +105,11 @@ class BookingController extends Controller
             }
             $this->assign($booking,$stay,$units);
         }, 3);
+        if (!$user) {
+            $refs=$request->session()->get('guest_receipts',[]);
+            $refs[]=$ref;
+            $request->session()->put('guest_receipts',array_slice(array_unique($refs),-5));
+        }
         $request->session()->forget('book_date');
         return $receipt;
     }
@@ -163,8 +178,8 @@ class BookingController extends Controller
             'method'=>'required|in:bKash,Nagad,Rocket,Visa,Mastercard,bank',
             'result'=>'required|in:success,failure,timeout',
         ]);
-        DB::transaction(function () use ($reference,$data) {
-            $stay = Booking::where('user_id',auth()->id())->where('reference',$reference)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($reference,$data,$request) {
+            $stay = $this->owned($request,$reference)->lockForUpdate()->firstOrFail();
             \App\Services\Ledger::simulate($stay,$data);
         });
         return redirect()->route('receipt',$reference);
@@ -172,7 +187,7 @@ class BookingController extends Controller
 
     public function receipt(Request $request, string $reference)
     {
-        $booking = Booking::where('user_id', $request->user()->id)->where('reference', $reference)->firstOrFail();
+        $booking = $this->owned($request,$reference)->firstOrFail();
         return view('frontend.checkout.receipt', compact('booking'));
     }
 
@@ -186,7 +201,7 @@ class BookingController extends Controller
     public function cancel(Request $request, string $reference)
     {
         $request->validate(['confirm' => 'accepted']);
-        $owned = Booking::where('user_id', $request->user()->id)->where('reference', $reference)->firstOrFail();
+        $owned = $this->owned($request,$reference)->firstOrFail();
         DB::transaction(function () use ($owned) {
             Room::lockForUpdate()->findOrFail($owned->rooms_id);
             $booking = Booking::lockForUpdate()->findOrFail($owned->id);
