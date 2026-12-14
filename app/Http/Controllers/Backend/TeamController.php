@@ -33,7 +33,7 @@ class TeamController extends Controller
                 'name' => $request->name,
                 'position' => $request->position,
                 'facebook' => $request->facebook,
-                'image' => $save_url,
+                'image' => $save_url ?? BookArea::find(1)?->image,
                 'created_at' => Carbon::now(),
             ]);
         }
@@ -61,7 +61,7 @@ class TeamController extends Controller
             $save_url = 'upload/team/' . $name_gen;
 
             $team->update([
-                'image' => $save_url,
+                'image' => $save_url ?? BookArea::find(1)?->image,
             ]);
         }
 
@@ -98,13 +98,14 @@ class TeamController extends Controller
 
     public function BookArea()
     {
-        $book = BookArea::find(1);
+        $book = BookArea::find(1) ?? new BookArea();
         return view('backend.bookarea.book_area', compact('book'));
     }
 
     public function BookAreaUpdate(Request $request)
     {
-        $book_id = $request->id;
+        $book_id = 1;
+        $request->validate(['short_title'=>'required|string|max:100','main_title'=>'required|string|max:180','short_desc'=>'required|string|max:1000','link_url'=>'required|url:https|max:255']);
 
         // Validate image input
         $request->validate([
@@ -131,12 +132,12 @@ class TeamController extends Controller
 
         // Update the BookArea model
         try {
-            BookArea::findOrFail($book_id)->update([
+            BookArea::updateOrCreate(['id'=>1],[
                 'short_title' => $request->short_title,
                 'main_title' => $request->main_title,
                 'short_desc' => $request->short_desc,
                 'link_url' => $request->link_url,
-                'image' => $save_url,
+                'image' => $save_url ?? BookArea::find(1)?->image,
             ]);
         } catch (\Exception $e) {
             // Log error

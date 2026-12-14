@@ -50,18 +50,18 @@
                     @if(\App\Services\Hotel::can('reception'))
                     <label>Booking channel<select class="form-control" name="channel"><option value="online">Personal</option><option value="walk_in">Walk-in guest</option><option value="phone">Phone guest</option></select></label>
                     @endif
-                    <label>Rate plan
+                    <label>{{ __('Rate plan') }}
     <select class="form-control mb-3" name="plan">
-        <option value="flexible">Flexible · room only</option>
-        <option value="breakfast">Breakfast · BDT 850 per adult/night</option>
-        <option value="advance">Save 10% · non-refundable</option>
+        <option value="flexible">{{ __('Flexible · room only') }}</option>
+        <option value="breakfast">{{ __('Breakfast · BDT 850 per adult/night') }}</option>
+        <option value="advance">{{ __('Save 10% · non-refundable') }}</option>
     </select>
 </label>
-<fieldset class="mb-3"><legend class="fs-6">Extras per stay unless noted</legend>
+<fieldset class="mb-3"><legend class="fs-6">{{ __('Extras per stay unless noted') }}</legend>
 @foreach(['Airport pickup'=>'2,200','Extra bed'=>'1,500/night','Early arrival'=>'1,200','Late departure'=>'1,200'] as $name=>$fee)
-    <label class="d-block"><input type="checkbox" name="extras[]" value="{{ $name }}"> {{ $name }} · BDT {{ $fee }}</label>
+    <label class="d-block"><input type="checkbox" name="extras[]" value="{{ $name }}"> {{ __($name) }} · BDT {{ $fee }}</label>
 @endforeach</fieldset>
-<label>Promotion code <input name="coupon" class="form-control mb-3" maxlength="32" value="{{ old('coupon',request('coupon')) }}"></label>
+<label>{{ __('Promotion code') }} <input name="coupon" class="form-control mb-3" maxlength="32" value="{{ old('coupon',request('coupon')) }}"></label>
                     <button class="btn btn-primary">{{ __('Review booking') }}</button>
                 </form>
                 @else
