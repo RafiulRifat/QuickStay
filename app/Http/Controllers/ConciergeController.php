@@ -11,15 +11,15 @@ use Illuminate\Validation\ValidationException;
 
 class ConciergeController extends Controller
 {
-    // BDT per person, service windows and maximum guests per sitting.
+    // BDT per person, service windows and maximum guests per sitting and optional dining image.
     public const MENU = [
         'dining' => [
-            'The Grand Table · breakfast buffet' => [850,['07:30','09:30'],40],
-            'Bengal Heritage · Bengali lunch' => [1450,['12:00','14:00'],32],
-            'Skyline Lounge · rooftop dinner' => [2250,['18:00','20:30'],24],
-            'The Coffee Atelier · tea and pastries' => [650,['11:00','16:00'],16],
-            'Ramadan · Iftar buffet' => [1800,['17:30'],40],
-            'Ramadan · Sehri' => [1200,['03:00'],40],
+            'The Grand Table · breakfast buffet' => [850,['07:30','09:30'],40, '/frontend/assets/img/restaurant/breakfast-img1.jpg'],
+            'Bengal Heritage · Bengali lunch' => [1450,['12:00','14:00'],32, '/grand/dining/bengal.jpg'],
+            'Skyline Lounge · rooftop dinner' => [2250,['18:00','20:30'],24, '/grand/dining/skyline.jpg'],
+            'The Coffee Atelier · tea and pastries' => [650,['11:00','16:00'],16, '/grand/dining/atelier.jpg'],
+            'Ramadan · Iftar buffet' => [1800,['17:30'],40, '/grand/dining/iftar.jpg'],
+            'Ramadan · Sehri' => [1200,['03:00'],40, '/frontend/assets/img/restaurant/breakfast-img3.jpg'],
         ],
         'wellness' => [
             'Spa · 60 minute massage' => [4200,['10:00','12:00','15:00','17:00'],2],
