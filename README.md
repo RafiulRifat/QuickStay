@@ -1,21 +1,29 @@
 # QuickStay Bangladesh
 
-A single-property Laravel booking application with a guest website and a front desk. This development branch is a portfolio demo in progress. Use synthetic data only.
+[Explore the Dhaka hotel demo](https://quickstay-bd.vercel.app) · [Automated checks](https://github.com/RafiulRifat/QuickStay/actions/workflows/quickstay.yml)
 
-## What you can try
+A fictional single-property hotel built with Laravel, Blade and a relational database. Use synthetic data only. The site takes no real payments and makes no real reservations.
 
-1. Select English or বাংলা, choose arrival and departure, and search for rooms. The guest search and checkout support both languages. Some account, error and staff text remains English.
-2. Sign in and review a BDT quote. Checkout reserves physical rooms for the full stay. Payment is due at the hotel. **No online money is collected.** No Stripe, bKash or Nagad gateway is connected.
-3. Open My reservations to see your confirmation. Unpaid confirmed stays can be cancelled before the arrival date in Asia/Dhaka.
-4. As a local admin open /booking/list. Check in a guest during their stay, record the full cash amount and check out. The desk records the operator and event time. This is a manual cash record, not a payment processor.
+## Walkthrough
+
+1. Open the mobile menu or desktop navigation. Switch languages, browse galleries and compare rooms. Search by date, adults, children and room count. Check the two-week calendar and filter by budget and facilities.
+2. Choose a rate, add breakfast or airport pickup and try DHAKA10. Review the BDT breakdown before confirmation. A quote does not hold inventory.
+3. Check out as a guest or register. Guest receipt access is tied to the current browser session. Keep that session open until cancellation. Print a receipt or save it as PDF using the print dialog.
+4. With an account, inspect your stays, change eligible dates after reviewing a new quote and simulate a deposit. Cancel an eligible reservation to release inventory. Try a wellness, dining, concierge or event request and withdraw it. Staff must process requests. Only eligible stays can generate guest reviews.
+5. On a local installation, sign in with the seeded manager account. Use /booking/list for arrivals, recorded cash payments and departures. Use /operations to review tasks, room readiness, rates, staff permissions and reporting. After departure, return rooms to service through housekeeping.
+
+**Payment boundary** — bKash, Nagad, Rocket, bank and card options are simulations, including reversals. Never enter financial credentials. Desk cash entries are internal records. There is no external settlement.
 
 ## Local setup
 
 Use a new database and a separate environment file. Never reuse keys from repository history. The reviewed runtime was PHP 8.3 with Laravel 10.48.25. Install Composer 2, PHP extensions including mbstring, openssl, PDO MySQL, PDO SQLite, fileinfo and GD, Node and npm. MySQL remains the default local database.
 
 ```sh
-git clone --branch codex/quickstay-bd --single-branch https://github.com/RafiulRifat/QuickStay.git
+git clone --no-checkout --branch codex/quickstay-bd --single-branch https://github.com/RafiulRifat/QuickStay.git
 cd QuickStay
+git sparse-checkout init --no-cone
+git sparse-checkout set --no-cone '/*' '!/vendor/'
+git checkout codex/quickstay-bd
 cp .env.example .env
 composer install
 php artisan key:generate
@@ -27,10 +35,11 @@ Set APP_ENV=local, APP_URL and DB_* in .env to match an empty local database. Se
 
 ```sh
 php artisan migrate --seed
+php artisan db:seed --class=GrandSuitesSeeder
 php artisan serve
 ```
 
-The local seed creates three sample room types and six units. Running it again skips existing types. Do not import database/sql/schema.sql alongside migrations. Use a separate migration review for legacy reservations. Overlapping legacy bookings without verified assignments conservatively block the category.
+The local seed creates three sample room types and six units. GrandSuitesSeeder adds seven more categories. Sparse checkout excludes legacy tracked dependencies so Composer can restore the lockfile. Running it again skips existing types. Do not import database/sql/schema.sql alongside migrations. Use a separate migration review for legacy reservations. Overlapping legacy bookings without verified assignments conservatively block the category.
 
 ## Tests and verification
 
@@ -39,7 +48,7 @@ npm run build
 php vendor/phpunit/phpunit/phpunit --do-not-cache-result
 ```
 
-PHPUnit forces SQLite in memory. The development run used the supplied vendor tree, a temporary app key and compiled Vite assets. A clean Composer restore, hosted PostgreSQL, MySQL contention, browser accessibility and live deployment still require separate verification. A passing SQLite suite does not establish parallel transaction behavior on another engine.
+PHPUnit uses SQLite in memory. GitHub Actions restores locked dependencies on PHP 8.3 and Node 22, builds Vite assets and runs the suite. See tests/Feature/GrandTest.php for guest checkout, services, roles and reservation lifecycle coverage, and PricingTest.php for quote calculation. Repeat contention tests on the target engine before changing database providers.
 
 |Behavior|Primary evidence|
 |---|---|
@@ -53,17 +62,16 @@ PHPUnit forces SQLite in memory. The development run used the supplied vendor tr
 
 - app/Services/Stay.php expands the half-open interval from arrival to departure. An assigned unit must be free for every occupied date. The room number and date form the primary key in unit_nights.
 - BookingController locks the category, checks availability and price again, then writes the reservation, assignments and date claims in one transaction. A server-generated UUID identifies repeated confirmation requests. The authoritative total is integer paisa. Legacy amounts are retained for compatibility.
-- A new reservation is confirmed and unpaid. Cancellation releases its claims. FrontDeskController verifies the sequence of desk actions and writes desk_events. This release has basic user and admin roles.
-- The current branch retains the original framework and team work. Further work includes a supported Laravel release, configurable policies, desk-created reservations, housekeeping, deposit and refund records, persistent media storage, comprehensive localization and production QA.
+- A new reservation is confirmed and unpaid. Cancellation releases its claims. FrontDeskController verifies the sequence of desk actions and writes desk_events. Access to departmental actions depends on staff permissions. Keep staff credentials private.
+- The guest site supports English and Bangla. Some administrative screens and messages remain English. The offline page does not support offline transactions.
 
-## Deployment checklist
+## Deployment and limits
 
-The target is a synthetic-data demo on Vercel with a community PHP runtime. The project configuration is in vercel.json and api/index.php. The hosted demo disables uploads and outbound mail. It uses encrypted cookie sessions, database cache and ephemeral compiled templates.
+Vercel runs the PHP entry point in api/index.php against Neon PostgreSQL. Keep secrets and local uploads out of the bundle. Use TLS, a fresh APP_KEY, APP_DEBUG=false, the correct APP_URL, DB_CONNECTION, DATABASE_URL and DB_SSLMODE. Rotate any credentials previously exposed in history. Back up the database before migrations and run them only from a trusted CLI. Production seeders skip local demo accounts.
 
-1. Verify the deployment bundle excludes all local environment files and private uploads. Generate a new APP_KEY in a secure environment. Configure APP_URL, DB_CONNECTION, DATABASE_URL and DB_SSLMODE for the hosted database. Use TLS. Never commit secrets.
-2. Confirm the target database and back it up. Run reviewed migrations from a trusted environment. Do not run migrations on public requests. Production seeders deliberately skip local demo accounts and rooms. Provision synthetic inventory separately.
-3. Verify assets, HTTPS, migrations, sign-in, search, a last-room race, duplicate submission, cancellation, role isolation and rollback before public use. Do not connect a commercial property or accept real payments.
-4. Rotate any previously exposed secrets with the original operators. Do not treat removal from the branch as revocation.
+Build assets, stage with vercel deploy --prod --skip-domain, check the protected build and promote it to the existing alias. Verify guest and registered checkout, date changes, cancellation, last-unit contention and service requests using fictional records. Cancel test stays. Keep the previous deployment for rollback and review schema compatibility first.
+
+Outbound confirmations default off. HOTEL_CONFIRMATIONS requires a verified recipient, working mail transport and a separate queue worker. HOTEL_WHATSAPP accepts international digits for an optional contact link. Hosted uploads are disabled. Before commercial use, upgrade the framework, provide durable media and queue infrastructure, validate local policies and tax rules, and arrange accessibility, privacy, security and load reviews. No live payment gateway is configured.
 
 ## Original project team
 
