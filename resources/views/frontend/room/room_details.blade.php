@@ -29,6 +29,9 @@
                             <input class="form-control mb-3" type="number" min="{{ $key==='children'?0:1 }}" id="{{ $key }}" name="{{ $key }}" required value="{{ (int)old($key,request($key,$key==='children'?0:1)) }}">
                         @endif
                     @endforeach
+                    @if(\App\Services\Hotel::can('reception'))
+                    <label>Booking channel<select class="form-control" name="channel"><option value="online">Personal</option><option value="walk_in">Walk-in guest</option><option value="phone">Phone guest</option></select></label>
+                    @endif
                     <label>Rate plan
     <select class="form-control mb-3" name="plan">
         <option value="flexible">Flexible · room only</option>

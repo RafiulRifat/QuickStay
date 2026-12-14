@@ -22,11 +22,14 @@ class BookingController extends Controller
         }
         $options = $request->validate([
             'plan'=>'sometimes|string|in:flexible,advance,breakfast', 'coupon'=>'nullable|string|max:32',
+             'channel'=>'sometimes|in:walk_in,phone,online',
             'extras'=>'sometimes|array|max:4', 'extras.*'=>'string|distinct|in:Airport pickup,Extra bed,Early arrival,Late departure',
         ]);
+        $channel = $options['channel'] ?? 'online';
+        abort_unless($channel==='online' || \App\Services\Hotel::can('reception'),403);
         $quote = $stay->quote($room, $options);
         $request->session()->put('book_date', $stay->data + [
-            'room_id' => $room->id, 'total' => $quote['total'], 'quote'=>$quote,
+            'channel'=>$channel,'room_id' => $room->id, 'total' => $quote['total'], 'quote'=>$quote,
             'reference' => (string) Str::uuid(), 'user_id' => $request->user()->id,
         ]);
         return redirect()->route('checkout');
@@ -57,11 +60,16 @@ class BookingController extends Controller
         }
         $draft = $request->session()->get('book_date');
         abort_unless(isset($draft['quote']) && $draft['reference'] === $ref && $draft['user_id'] === $user->id, 409);
+        $desk = ($draft['channel'] ?? 'online')!=='online';
+        if ($desk) {
+            abort_unless(\App\Services\Hotel::can('reception'),403);
+            $receipt=redirect('/booking/list');
+        }
         $stay = Stay::from($draft);
 
-        DB::transaction(function () use ($draft, $ref, $stay, $contact, $user) {
+        DB::transaction(function () use ($draft, $ref, $stay, $contact, $user, $desk) {
             $room = Room::lockForUpdate()->findOrFail($draft['room_id']);
-            if (Booking::where('reference', $ref)->where('user_id', $user->id)->exists()) {
+            if (Booking::where('reference', $ref)->exists()) {
                 return;
             }
             $units = $stay->units($room, true);
@@ -74,13 +82,17 @@ class BookingController extends Controller
             $subtotal = (float) $room->price * $qty * count($stay->dates);
             $booking = Booking::create(collect($stay->data)->except('children')->all() + [
                 'package'=>json_encode($quote, JSON_THROW_ON_ERROR), 'requests'=>$contact['requests'] ?? null,
-                'rooms_id' => $room->id, 'user_id' => $user->id, 'reference' => $ref, 'code' => $ref,
-                'name' => $contact['name'], 'email' => $user->email,
+                'channel'=>$draft['channel'] ?? 'online',
+                'rooms_id' => $room->id, 'user_id' => $desk ? null : $user->id, 'reference' => $ref, 'code' => $ref,
+                'name' => $contact['name'], 'email' => $desk ? null : $user->email,
                 'phone' => str_starts_with($contact['phone'], '0') ? '+88'.$contact['phone'] : $contact['phone'],
                 'stay_status' => 'confirmed', 'payment_status' => 'unpaid', 'payment_method' => 'at_property',
                 'total_night' => count($stay->dates), 'actual_price' => $room->price, 'subtotal' => $subtotal,
                 'total_paisa' => $total, 'total_price' => $total / 100, 'discount' => (int) round(-$quote['lines']['Discount'] / 100),
             ]);
+            if ($desk) {
+                \App\Services\Hotel::log('desk.'.$draft['channel'],$ref);
+            }
             $link = ['booking_id' => $booking->id, 'room_id' => $room->id];
             $claims = [];
             foreach (array_slice($units, 0, $qty) as $unit) {
@@ -148,9 +160,12 @@ class BookingController extends Controller
         return redirect()->route('receipt', $reference);
     }
 
-    public function BookingList()
+    public function BookingList(Request $request)
     {
-        $allData = Booking::latest('id')->paginate(25);
+        $filter = $request->validate(['q'=>'nullable|string|max:100','date'=>'nullable|date_format:Y-m-d']);
+        $allData = Booking::with('assign_rooms')->when($filter['q']??null,fn($q,$v)=>$q->where(fn($s)=>$s->where('code',$v)->orWhere('name','like','%'.$v.'%')))
+            ->when($filter['date']??null,fn($q,$day)=>$q->where('check_in','<=',$day)->where('check_out','>=',$day))
+            ->latest('id')->paginate(25)->withQueryString();
         return view('backend.booking.booking_list', compact('allData'));
     }
 }

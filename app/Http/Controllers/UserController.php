@@ -25,6 +25,8 @@ class UserController extends Controller
 
 
     public function UserStore(Request $request){
+        $request->validate(['name'=>'required|string|max:100','email'=>['required','email','max:255',\Illuminate\Validation\Rule::unique('users')->ignore(auth()->id())],
+            'phone'=>'nullable|string|max:32','address'=>'nullable|string|max:255']);
 
         $id = Auth::user()->id;
         $data = User::find($id);

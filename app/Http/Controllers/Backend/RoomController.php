@@ -27,7 +27,13 @@ class RoomController extends Controller
     
     public function UpdateRoom(Request $request, $id){
 
-        $room  = Room::find($id);
+        $request->validate([
+            'price'=>['required','regex:/^[0-9]{1,7}(?:[.][0-9]{1,2})?$/D'],
+            'total_adult'=>'required|integer|between:1,40','total_child'=>'nullable|integer|between:0,20',
+            'discount'=>'nullable|integer|between:0,100','facility_name'=>'required|array|max:40',
+            'facility_name.*'=>'string|max:100',
+        ]);
+        $room  = Room::findOrFail($id);
         $room->roomtype_id = $room->roomtype_id;
         $room->total_adult = $request->total_adult;
         $room->total_child = $request->total_child;
@@ -37,7 +43,7 @@ class RoomController extends Controller
         $room->size = $request->size;
         $room->view = $request->view;
         $room->bed_style = $request->bed_style;
-        $room->discount = $request->discount;
+        $room->discount = $request->discount ?? 0;
         $room->short_desc = $request->short_desc;
         $room->description = $request->description; 
         /// Update Single Image 

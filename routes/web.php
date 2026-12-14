@@ -158,9 +158,9 @@ Route::controller(BookingController::class)->group(function(){
  /// Admin Booking All Route 
  Route::controller(BookingController::class)->group(function(){
  
-    Route::get('/booking/list', 'BookingList')->middleware('roles:admin')->name('booking.list');
+    Route::get('/booking/list', 'BookingList')->middleware('roles:desk')->name('booking.list');
     Route::post('/staff/reservations/{reference}', [\App\Http\Controllers\Backend\FrontDeskController::class, 'update'])
-        ->whereUuid('reference')->middleware('roles:admin')->name('desk.update');
+        ->whereUuid('reference')->middleware('roles:desk')->name('desk.update');
     
       
 });

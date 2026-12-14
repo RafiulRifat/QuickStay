@@ -16,6 +16,9 @@
             <p>{{ $booking->requests }}</p>
             @if($package['plan']==='advance')<p>{{ __('Non-refundable rate') }}</p>@endif
         @endif
+        @foreach(DB::table('desk_events')->where('booking_id',$booking->id)->whereIn('action',['collect','refund'])->get() as $event)
+            <p>{{ __($event->action) }} #{{ $event->id }} · {{ $event->created_at }} · BDT {{ number_format($event->cash_paisa/100,2) }}</p>
+        @endforeach
         <hr><strong>{{ __('Original total') }} · BDT {{ number_format($booking->total_paisa/100,2) }}</strong>
         <p>{{ __($booking->payment_status) }} · {{ $booking->email }} · {{ $booking->phone }}</p>
         <button class="action no-print" onclick="window.print()">{{ __('Print or save PDF') }}</button>

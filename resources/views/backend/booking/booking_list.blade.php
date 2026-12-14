@@ -1,40 +1,45 @@
-@extends('admin.admin_dashboard')
-@section('admin')
-<div class="page-content">
-    <h1>Reservations</h1>
-    <div class="table-responsive">
-        <table class="table">
-            <thead><tr><th>Reference</th><th>Guest</th><th>Arrival</th><th>Departure</th><th>Rooms</th><th>Total (BDT)</th><th>Front desk</th></tr></thead>
-            <tbody>
-            @forelse($allData as $booking)
-                <tr>
-                    <td>{{ $booking->code }} · {{ $booking->stay_status ?? 'Legacy' }}</td>
-                    <td>{{ $booking->name }}</td>
-                    <td>{{ $booking->check_in }}</td>
-                    <td>{{ $booking->check_out }}</td>
-                    <td>{{ $booking->number_of_rooms }}</td>
-                    <td>{{ number_format(is_null($booking->total_paisa) ? $booking->total_price : $booking->total_paisa/100, 2) }} · {{ $booking->payment_status }}</td>
-                    <td>
-                        @if($booking->reference)
-                        <form action="{{ route('desk.update', $booking->reference) }}" method="post">
-                            @csrf
-                            @if($booking->stay_status === 'confirmed' && $booking->check_in <= now('Asia/Dhaka')->toDateString() && $booking->check_out > now('Asia/Dhaka')->toDateString())
-                                <button class="btn btn-primary" name="action" value="arrive">Check in</button>
-                            @elseif($booking->stay_status === 'checked_in' && $booking->payment_status === 'unpaid')
-                                <button class="btn btn-success" name="action" value="collect">Record full cash payment</button>
-                            @elseif($booking->stay_status === 'checked_in' && $booking->payment_status === 'paid')
-                                <button class="btn btn-primary" name="action" value="depart">Check out</button>
-                            @endif
-                        </form>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="7">No reservations yet.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
+@extends('frontend.main_master')
+@section('main')
+<main class="wrap section">
+    <div class="spread"><h1>{{ __('Reservations') }}</h1><a href="/operations">{{ __('Operations') }}</a>
+        @if(\App\Services\Hotel::can('reception'))<a class="action" href="/rooms">{{ __('Walk-in or phone booking') }}</a>@endif
     </div>
+    <form class="panel spread" method="get">
+        <label>{{ __('Reference or name') }}<input name="q" value="{{ request('q') }}"></label>
+        <label>{{ __('Stay date') }}<input type="date" name="date" value="{{ request('date') }}"></label>
+        <button class="action">{{ __('Search') }}</button>
+    </form>
+    @forelse($allData as $booking)
+        <article class="panel">
+            <span class="kicker">{{ __($booking->stay_status ?? 'Legacy') }} · {{ $booking->channel }} · {{ $booking->code }}</span>
+            <h3>{{ $booking->name }} · {{ $booking->check_in }} – {{ $booking->check_out }}</h3>
+            <p>{{ $booking->phone }} · {{ __('Rooms') }} {{ DB::table('room_numbers')->whereIn('id',$booking->assign_rooms->pluck('room_number_id'))->pluck('room_no')->join(', ') }}</p>
+            <p>{{ $booking->requests }}</p>
+            @foreach(json_decode($booking->package??'{}',true)['extras']??[] as $extra)<span>{{ __($extra) }} · </span>@endforeach
+            <p>BDT {{ number_format(($booking->total_paisa??$booking->total_price*100)/100,2) }} · {{ __($booking->payment_status??'Legacy') }}</p>
+            @if($booking->reference)
+                @php($day = now('Asia/Dhaka')->toDateString())
+                <form method="post" action="{{ route('desk.update',$booking->reference) }}" onsubmit="return confirm('Confirm this desk action?')">
+                    @csrf
+                    @if($booking->stay_status==='confirmed' && \App\Services\Hotel::can('reception'))
+                        @if($booking->check_in <= $day && $booking->check_out > $day)
+                            <button class="action" name="action" value="arrive">{{ __('Check in') }}</button>
+                        @endif
+                        @if($booking->check_in < $day)<button class="action" name="action" value="no_show">{{ __('No show') }}</button>@endif
+                        @if((json_decode($booking->package??'{}',true)['plan']??'')!=='advance')
+                            <button class="btn btn-outline-danger" name="action" value="cancel">{{ __('Cancel booking') }}</button>
+                        @endif
+                    @elseif($booking->stay_status==='checked_in' && $booking->payment_status==='unpaid')
+                        <button class="action" name="action" value="collect">{{ __('Record full cash payment') }}</button>
+                    @elseif($booking->stay_status==='checked_in' && \App\Services\Hotel::can('reception'))
+                        <button class="action" name="action" value="depart">{{ __('Check out') }}</button>
+                    @elseif($booking->stay_status==='checked_out' && $booking->payment_status==='paid' && \App\Services\Hotel::can())
+                        <button class="btn btn-outline-danger" name="action" value="refund">{{ __('Record full refund') }}</button>
+                    @endif
+                </form>
+            @endif
+        </article>
+    @empty<p>{{ __('No reservations yet.') }}</p>@endforelse
     {{ $allData->links() }}
-</div>
+</main>
 @endsection
