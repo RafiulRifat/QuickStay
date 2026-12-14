@@ -49,9 +49,9 @@ class FrontendRoomController extends Controller
     {
         $stay = Stay::from($request->query());
         $filters=$request->validate(['budget'=>'nullable|integer|min:1','amenity'=>'nullable|string|max:80']);
-        $rooms = Room::with('type')->where('status', 1)->whereNotNull('price')
+        $rooms = $stay->availableCategories()
             ->when($filters['amenity']??null,fn($q,$value)=>$q->whereIn('id',Facility::where('facility_name',$value)->select('rooms_id')))
-            ->get()->filter(fn ($room) => count($stay->units($room)) >= $stay->data['number_of_rooms']
+            ->get()->filter(fn ($room) => $stay->fits($room)
                 && (empty($filters['budget']) || $stay->price($room)<=$filters['budget']*100));
         return view('frontend.room.search_room', compact('rooms', 'stay'));
     }

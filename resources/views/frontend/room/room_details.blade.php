@@ -40,7 +40,7 @@
         <aside id="reserve" class="col-lg-5">
             <div class="border rounded p-4">
                 <h2>BDT {{ number_format($roomdetails->price,2) }} / {{ __('night(s)') }}</h2>
-                @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
+
                 @guest
                     <a href="/login">{{ __('Sign in to book') }}</a>
                     <p>{{ __('Or continue as a guest. Keep this browser session to view your receipt.') }}</p>

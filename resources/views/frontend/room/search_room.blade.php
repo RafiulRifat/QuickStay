@@ -3,7 +3,7 @@
 <main class="container py-5">
     <h1>{{ __('Available rooms') }}</h1>
     <p>{{ $stay->data['check_in'] }} – {{ $stay->data['check_out'] }} · {{ count($stay->dates) }} {{ __('night(s)') }} · {{ $stay->data['persion'] }} {{ __('guest(s)') }}</p>
-    @foreach ($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
+    <p>{{ $stay->data['children'] }} {{ __('Children') }} · {{ $stay->data['number_of_rooms'] }} {{ __('room(s)') }}</p>
     <form class="panel spread mb-4" action="/bookings">
         @foreach($stay->data as $field=>$value)<input type="hidden" name="{{ $field }}" value="{{ $value }}">@endforeach
         <label>{{ __('Maximum stay price') }} · BDT<input name="budget" type="number" min="1" value="{{ request('budget') }}"></label>

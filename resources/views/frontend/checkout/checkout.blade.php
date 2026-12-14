@@ -19,7 +19,7 @@
     @else
     <p>{{ __('Free cancellation before the arrival date, Bangladesh time. Contact the hotel for same-day changes.') }}</p>
     @endif
-    @foreach($errors->all() as $message)<p role="alert">{{ $message }}</p>@endforeach
+
     <form method="post" action="{{ route('checkout.confirm') }}">
         @csrf
         <input type="hidden" name="reference" value="{{ $draft['reference'] }}">

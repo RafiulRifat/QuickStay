@@ -26,8 +26,10 @@ class StayTest extends TestCase
             DB::table('unit_nights')->insert(['booking_id' => $booking, 'room_number_id' => $unit->id, 'stay_date' => $date]);
         }
         $this->assertSame([], $stay->units($room));
+        $this->assertFalse($stay->availableCategories()->exists());
         $next = Stay::from(['check_in' => $stay->data['check_out'], 'check_out' => $start->copy()->addDays(3)->toDateString()]);
         $this->assertCount(2, $next->units($room));
+        $this->assertTrue($next->availableCategories()->exists());
     }
 
     public function test_reversed_dates_are_rejected(): void

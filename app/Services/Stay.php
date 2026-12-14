@@ -39,9 +39,28 @@ final class Stay
         return new self($data, $dates);
     }
 
+    public function fits(Room $room): bool
+    {
+        return $room->status && $this->data['children'] <= (int)$room->total_child * $this->data['number_of_rooms']
+            && $this->data['persion'] <= (int)$room->total_adult * $this->data['number_of_rooms'];
+    }
+
+    // The search snapshot is not a reservation. Checkout always locks and rechecks.
+    public function availableCategories()
+    {
+        $blocked=DB::table('bookings')->select('rooms_id')->whereNotNull('rooms_id')->whereNull('reference')
+            ->where('check_in','<',$this->data['check_out'])->where('check_out','>',$this->data['check_in']);
+        $taken=DB::table('unit_nights')->select('room_number_id')->whereIn('stay_date',$this->dates);
+        $qualified=DB::table('room_numbers')->select('rooms_id')->where('status','Active')
+            ->where('condition','!=','maintenance')->whereNotIn('id',$taken)
+            ->groupBy('rooms_id')->havingRaw('COUNT(*) >= ?',[(int)$this->data['number_of_rooms']]);
+        return Room::with('type')->where('status',1)->whereNotNull('price')
+            ->whereNotIn('id',$blocked)->whereIn('id',$qualified)->orderBy('id');
+    }
+
     public function units(Room $room, bool $lock = false): array
     {
-        if (!$room->status || $this->data['children'] > (int)$room->total_child * $this->data['number_of_rooms'] || $this->data['persion'] > (int) $room->total_adult * $this->data['number_of_rooms']) {
+        if (!$this->fits($room)) {
             return [];
         }
         // Existing stays lack verified physical assignments. Fail closed until reconciled.
