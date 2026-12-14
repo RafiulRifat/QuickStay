@@ -17,6 +17,10 @@
             @php($stays = \App\Models\Booking::where('user_id',auth()->id())->whereNotNull('reference'))
             @php($points = (int)floor((clone $stays)->where('stay_status','checked_out')->where('payment_status','paid')->sum('total_paisa')/10000))
             @php($upcoming = (clone $stays)->whereIn('stay_status',['confirmed','checked_in'])->where('check_out','>=',now('Asia/Dhaka')->toDateString())->orderBy('check_in')->first())
+            @php($lastStay = (clone $stays)->where('stay_status','checked_out')->latest('check_out')->first())
+            @if($lastStay)
+                <a href="/room/details/{{ $lastStay->rooms_id }}">{{ __('Explore your previous room category') }} →</a>
+            @endif
             @if($upcoming)
                 <a class="panel tile" href="{{ route('receipt',$upcoming->reference) }}">
                     <span class="kicker">{{ __('Next stay') }}</span>

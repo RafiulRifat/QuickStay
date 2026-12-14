@@ -27,3 +27,7 @@ dialog?.addEventListener('keydown',event=>{
     if (event.key==='ArrowLeft') showPhoto(index-1);
     if (event.key==='ArrowRight') showPhoto(index+1);
 });
+
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('/hotel-sw.js').catch(()=>{ /* Core pages work without installation. */ });
+}

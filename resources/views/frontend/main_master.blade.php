@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#0b1f33">
+    <link rel="icon" href="/grand/hotel.svg" type="image/svg+xml">
+    <link rel="manifest" href="/grand/site.webmanifest">
     <title>QuickStay Grand Dhaka · Hotel demo</title>
     <link rel="stylesheet" href="/frontend/assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="/grand/theme.css">

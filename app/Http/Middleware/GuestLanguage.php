@@ -19,6 +19,11 @@ class GuestLanguage
             $request->session()->put('lang', $request->query('lang'));
         }
         app()->setLocale($request->session()->get('lang', 'en'));
-        return $next($request);
+        $response=$next($request);
+        $response->headers->set('Referrer-Policy','same-origin');
+        $response->headers->set('X-Content-Type-Options','nosniff');
+        $response->headers->set('X-Frame-Options','SAMEORIGIN');
+        $response->headers->set('Cache-Control','private, no-store');
+        return $response;
     }
 }
