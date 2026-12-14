@@ -93,21 +93,67 @@ class BookingController extends Controller
             if ($desk) {
                 \App\Services\Hotel::log('desk.'.$draft['channel'],$ref);
             }
-            $link = ['booking_id' => $booking->id, 'room_id' => $room->id];
-            $claims = [];
-            foreach (array_slice($units, 0, $qty) as $unit) {
-                DB::table('booking_room_lists')->insert($link + ['room_number_id' => $unit]);
-                foreach ($stay->dates as $date) {
-                    $claims[] = ['booking_id' => $booking->id, 'room_number_id' => $unit, 'stay_date' => $date];
-                }
-            }
-            DB::table('unit_nights')->insert($claims);
-            foreach ($stay->dates as $date) {
-                DB::table('room_booked_dates')->insert($link + ['book_date' => $date]);
-            }
+            $this->assign($booking,$stay,$units);
         }, 3);
         $request->session()->forget('book_date');
         return $receipt;
+    }
+
+    private function assign(Booking $booking, Stay $stay, array $units): void
+    {
+        $link = ['booking_id' => $booking->id, 'room_id' => $booking->rooms_id];
+        $claims = [];
+        foreach (array_slice($units, 0, $booking->number_of_rooms) as $unit) {
+            DB::table('booking_room_lists')->insert($link + ['room_number_id' => $unit]);
+            foreach ($stay->dates as $date) {
+                $claims[] = ['booking_id' => $booking->id, 'room_number_id' => $unit, 'stay_date' => $date];
+            }
+        }
+        DB::table('unit_nights')->insert($claims);
+        foreach ($stay->dates as $date) {
+            DB::table('room_booked_dates')->insert($link + ['book_date' => $date]);
+        }
+    }
+
+    public function move(Request $request, string $reference)
+    {
+        $owned = Booking::where('reference',$reference)->where('user_id',auth()->id())->firstOrFail();
+        return DB::transaction(function () use ($request,$owned,$reference) {
+            $room = Room::lockForUpdate()->findOrFail($owned->rooms_id);
+            $booking = Booking::lockForUpdate()->findOrFail($owned->id);
+            $package = json_decode($booking->package??'{}',true);
+            abort_unless($booking->stay_status==='confirmed' && $booking->payment_status==='unpaid'
+                && $booking->check_in>now('Asia/Dhaka')->toDateString() && ($package['plan']??'')!=='advance',409);
+            if (DB::table('hotel_orders')->where('booking_id',$booking->id)->whereIn('state',['requested','approved'])->exists()) {
+                return redirect()->route('receipt',$reference)->withErrors(['day'=>__('Resolve linked service requests before changing dates.')]);
+            }
+            $stay = Stay::from($request->only('check_in','check_out')+[
+                'persion'=>$booking->persion,'number_of_rooms'=>$booking->number_of_rooms,'children'=>$package['children']??0,
+            ]);
+            $quote = $stay->quote($room,$package);
+            $digest = hash_hmac('sha256',json_encode([$reference,$booking->check_in,$booking->check_out,$stay->data,$quote]),config('app.key'));
+            if (!$request->has('accept')) {
+                return view('grand.move',compact('booking','stay','quote','digest'));
+            }
+            abort_unless(is_string($request->accept) && hash_equals($digest,$request->accept),409);
+            // Roll back every release if any night is no longer available.
+            foreach (['unit_nights','room_booked_dates','booking_room_lists'] as $table) {
+                DB::table($table)->where('booking_id',$booking->id)->delete();
+            }
+            $units = $stay->units($room,true);
+            abort_if(count($units)<$booking->number_of_rooms,409);
+            \App\Services\Ledger::reverseDemo($booking);
+            $booking->update([
+                'check_in'=>$stay->data['check_in'],'check_out'=>$stay->data['check_out'],'package'=>json_encode($quote),
+                'total_night'=>count($stay->dates),'actual_price'=>$room->price,
+                'subtotal'=>$room->price*$booking->number_of_rooms*count($stay->dates),
+                'total_paisa'=>$quote['total'],'total_price'=>$quote['total']/100,
+                'discount'=>(int)round(-$quote['lines']['Discount']/100),
+            ]);
+            $this->assign($booking,$stay,$units);
+            \App\Services\Hotel::log('guest.change_dates',$reference);
+            return redirect()->route('receipt',$reference);
+        },3);
     }
 
     public function simulate(Request $request, string $reference)

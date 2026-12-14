@@ -26,6 +26,13 @@
     @if($booking->stay_status === 'confirmed')
         <p>{{ __('Pay at the hotel') }} · BDT {{ number_format($booking->total_paisa/100, 2) }}</p>
         @if((json_decode($booking->package ?? '{}',true)['plan'] ?? '') !== 'advance' && $booking->check_in > now('Asia/Dhaka')->toDateString() && $booking->payment_status === 'unpaid')
+        <details class="panel no-print"><summary>{{ __('Change dates') }}</summary>
+        <form method="post" action="/reservations/{{ $booking->reference }}/dates">@csrf
+            @foreach(['check_in'=>'Arrival','check_out'=>'Departure'] as $field=>$label)
+                <label>{{ __($label) }}<input type="date" name="{{ $field }}" required min="{{ now('Asia/Dhaka')->toDateString() }}" value="{{ $booking->$field }}"></label>
+            @endforeach
+            <button class="action">{{ __('Review new price') }}</button>
+        </form></details>
         <form method="post" action="{{ route('cancel', $booking->reference) }}" class="mb-4">
             @csrf
             <label><input type="checkbox" required name="confirm"> {{ __('Release all rooms for this stay. No fee applies.') }}</label>

@@ -24,6 +24,27 @@ class GrandTest extends TestCase
             ->assertOk()->assertSee('Deluxe Twin')->assertDontSee('Superior King');
     }
 
+    public function test_date_change_rechecks_quote_and_rolls_back_inventory_conflicts(): void
+    {
+        $this->seed();
+        $this->actingAs(User::factory()->create());
+        $this->post('/booking/store',['room_id'=>1,'number_of_rooms'=>2,'check_in'=>'2099-04-01','check_out'=>'2099-04-03']);
+        $reference=session('book_date.reference');
+        $this->post('/checkout',compact('reference')+['name'=>'Example','phone'=>'01700000000','terms'=>'on']);
+        $url='/reservations/'.$reference.'/dates';
+        $data=['check_in'=>'2099-04-02','check_out'=>'2099-04-05'];
+        $data['accept']=$this->post($url,$data)->assertOk()->viewData('digest');
+        $this->post($url,['accept'=>'wrong']+$data)->assertStatus(409);
+        $this->post($url,$data)->assertRedirect(route('receipt',$reference));
+        $this->assertDatabaseCount('unit_nights',6);
+        $data=['check_in'=>'2099-04-10','check_out'=>'2099-04-11'];
+        $data['accept']=$this->post($url,$data)->viewData('digest');
+        Booking::create(['rooms_id'=>1,'check_in'=>'2099-04-10','check_out'=>'2099-04-11']);
+        $this->post($url,$data)->assertStatus(409);
+        $this->assertDatabaseCount('unit_nights',6);
+        $this->assertDatabaseHas('bookings',['reference'=>$reference,'check_in'=>'2099-04-02']);
+    }
+
     public function test_venue_limits_and_staff_scope(): void
     {
         $this->seed();
