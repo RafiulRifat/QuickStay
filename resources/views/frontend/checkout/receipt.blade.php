@@ -30,6 +30,7 @@
         </form>
         @endif
     @endif
+    @include('grand.ledger')
     @if($booking->stay_status==='checked_out' && !DB::table('stay_reviews')->where('booking_id',$booking->id)->exists())
     <form class="panel" method="post" action="/reservations/{{ $booking->reference }}/review">@csrf
         <h3>{{ __('Rate your stay') }}</h3>

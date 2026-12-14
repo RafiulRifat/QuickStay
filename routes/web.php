@@ -140,6 +140,7 @@ Route::middleware(['auth'])->group(function(){
     /// CHECKOUT ALL Route 
 Route::controller(BookingController::class)->group(function(){
 
+   Route::post('/reservations/{reference}/simulate','simulate')->whereUuid('reference')->middleware('throttle:12,1');
    Route::get('/checkout/', 'Checkout')->name('checkout');
    Route::post('/checkout', 'CheckoutStore')->name('checkout.confirm');
    Route::get('/reservations/{reference}', 'receipt')->whereUuid('reference')->name('receipt');

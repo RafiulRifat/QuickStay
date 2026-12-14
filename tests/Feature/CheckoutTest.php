@@ -30,6 +30,14 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseCount('unit_nights', 2);
         $this->get('/dashboard')->assertOk()->assertViewHas('counts', fn ($counts) => $counts['confirmed'] === 1);
         $this->get(route('receipt', $ref))->assertOk()->assertSee('6,000.00');
+        $payment = ['method'=>'bKash','portion'=>'half','result'=>'success','reference'=>(string)\Illuminate\Support\Str::uuid()];
+        foreach ([1,2] as $retry) {
+            $this->post("/reservations/$ref/simulate",$payment)->assertRedirect(route('receipt',$ref));
+        }
+        $this->assertDatabaseCount('stay_payments',1);
+        $this->assertDatabaseHas('stay_payments',['paisa'=>300000,'state'=>'simulated']);
+        $this->assertDatabaseHas('bookings',['reference'=>$ref,'payment_status'=>'unpaid']);
+        $this->actingAs(User::factory()->create())->post("/reservations/$ref/simulate",$payment)->assertNotFound();
         $this->actingAs(User::factory()->create())->get(route('receipt', $ref))->assertNotFound();
         $this->post('/booking/store', $request)->assertSessionHasErrors('room_id');
         $this->post(route('cancel', $ref), ['confirm' => 'on'])->assertNotFound();
@@ -37,6 +45,7 @@ class CheckoutTest extends TestCase
         foreach ([1, 2] as $retry) {
             $this->post(route('cancel', $ref), ['confirm' => 'on'])->assertRedirect(route('receipt', $ref));
         }
+        $this->assertDatabaseHas('stay_payments',['state'=>'reversed','paisa'=>-300000]);
         $this->assertDatabaseCount('unit_nights', 0);
         $this->assertDatabaseHas('bookings', ['stay_status' => 'cancelled']);
         $this->post('/booking/store', $request)->assertRedirect('/checkout');

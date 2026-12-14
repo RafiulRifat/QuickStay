@@ -17,6 +17,7 @@
             </div>
             <a class="btn btn-primary mt-4" href="{{ route('reservations') }}">{{ __('View details') }}</a>
             @php($saved = \App\Models\Room::with('type')->whereIn('id',DB::table('saved_rooms')->where('user_id',auth()->id())->select('room_id'))->get())
+            <p class="mt-3">{{ __('Open a reservation for invoices and payment history.') }}<br><small>SIMULATED PAYMENT — NO MONEY MOVES / পরীক্ষামূলক পেমেন্ট — কোনো টাকা কাটা হবে না</small></p>
             <h2 class="mt-5">{{ __('Saved rooms') }}</h2>
             @forelse($saved as $room)
                 <form method="POST" class="spread mb-2" action="/saved/{{ $room->id }}">@csrf @method('delete')
