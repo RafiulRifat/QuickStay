@@ -29,7 +29,7 @@
     <div class="grid">
     @foreach(['dining'=>['Dining','restaurant/breakfast-img1.jpg','Bengali breakfasts and rooftop dinners.'],'wellness'=>['Wellness','specialty/specialty-img3.jpg','Spa rituals, fitness and a rooftop pool.'],'events'=>['Events','blog/blog-img2.jpg','Intimate meetings and wedding celebrations.']] as $id=>$item)
         <article id="{{ $id }}" class="tile"><img src="/frontend/assets/img/{{ $item[1] }}" alt="" loading="lazy">
-            <h3>{{ __($item[0]) }}</h3><p>{{ __($item[2]) }}</p>
+            <h3><a href="/services/{{ $id }}">{{ __($item[0]) }} ↗</a></h3><p>{{ __($item[2]) }}</p>
         </article>
     @endforeach
     </div>
@@ -40,6 +40,15 @@
         @foreach(['room/room-style-img4.jpg','restaurant/breakfast-img4.jpg','blog/blog-item-img3.jpg'] as $photo)
             <a class="tile" href="/frontend/assets/img/{{ $photo }}"><figure><img loading="lazy" src="/frontend/assets/img/{{ $photo }}" alt="{{ __('Gallery') }} {{ $loop->iteration }}"></figure></a>
         @endforeach
+    </div>
+</section>
+<section class="wrap mb-5">
+    <span class="kicker">{{ __('Guest book') }}</span>
+    <h2>{{ __('Verified stays') }}</h2>
+    <div class="grid">
+    @forelse(DB::table('stay_reviews')->where('published',true)->latest('id')->limit(3)->get() as $review)
+        <blockquote class="panel"><span class="kicker">{{ $review->stars }} / 5</span>{{ $review->comment }}</blockquote>
+    @empty<p>{{ __('Reviews appear after a completed stay and moderation.') }}</p>@endforelse
     </div>
 </section>
 @include('frontend.home.room_area_two')

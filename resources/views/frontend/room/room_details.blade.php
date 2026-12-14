@@ -9,6 +9,9 @@
             <p>{{ $roomdetails->total_adult }} {{ __('adults per room') }} · {{ $roomdetails->bed_style }} · {{ $roomdetails->view }}</p>
             <ul>@foreach($facility as $fac)<li>{{ $fac->facility_name }}</li>@endforeach</ul>
             @foreach($multiImage as $image)<img loading="lazy" class="img-fluid rounded my-1" src="{{ asset('upload/roomimg/multi_img/'.$image->multi_img) }}" alt="{{ $roomdetails->type?->name }}">@endforeach
+            @auth
+            <form method="post" action="/saved/{{ $roomdetails->id }}">@csrf<button class="action">{{ __('Save room') }}</button></form>
+            @endauth
         </article>
         <aside class="col-lg-5">
             <div class="border rounded p-4">

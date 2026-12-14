@@ -48,7 +48,7 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        if (\App\Models\Booking::where('user_id', $user->id)->exists() || $user->role === 'admin') {
+        if (\DB::table('hotel_orders')->where('user_id',$user->id)->exists() || \DB::table('hotel_log')->where('actor',$user->id)->exists() || \App\Models\Booking::where('user_id', $user->id)->exists() || $user->role === 'admin') {
             return back()->withErrors(['password' => 'Contact the property to close this account.'], 'userDeletion');
         }
 

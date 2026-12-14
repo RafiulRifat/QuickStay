@@ -167,3 +167,14 @@ Route::controller(BookingController::class)->group(function(){
 
 
 }); // End Group Auth Middleware
+
+
+Route::controller(\App\Http\Controllers\ConciergeController::class)->group(function(){
+    Route::get('/services/{service}', 'catalogue');
+    Route::middleware('auth')->group(function(){
+        Route::post('/services/{service}', 'order')->middleware('throttle:20,1');
+        Route::post('/orders/{id}', 'respond')->whereNumber('id');
+        Route::match(['post','delete'],'/saved/{room}', 'save');
+        Route::post('/reservations/{reference}/review','review')->whereUuid('reference');
+    });
+});

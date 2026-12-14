@@ -127,6 +127,7 @@ class BookingController extends Controller
             foreach (['unit_nights', 'booking_room_lists', 'room_booked_dates'] as $table) {
                 DB::table($table)->where('booking_id', $booking->id)->delete();
             }
+            DB::table('hotel_orders')->where('booking_id',$booking->id)->whereIn('state',['requested','approved'])->update(['state'=>'cancelled','updated_at'=>now()]);
             $booking->update(['stay_status' => 'cancelled']);
         }, 3);
         return redirect()->route('receipt', $reference);

@@ -30,6 +30,14 @@
         </form>
         @endif
     @endif
+    @if($booking->stay_status==='checked_out' && !DB::table('stay_reviews')->where('booking_id',$booking->id)->exists())
+    <form class="panel" method="post" action="/reservations/{{ $booking->reference }}/review">@csrf
+        <h3>{{ __('Rate your stay') }}</h3>
+        <label>{{ __('Stars') }}<input type="number" min="1" max="5" name="stars" required></label>
+        <label>{{ __('Public review') }}<textarea required name="comment" maxlength="600"></textarea></label>
+        <button class="action">{{ __('Submit review') }}</button>
+    </form>
+    @endif
     <a href="{{ route('reservations') }}">{{ __('My reservations') }}</a> ·
     <a href="/">{{ __('Home') }}</a>
 </main>
