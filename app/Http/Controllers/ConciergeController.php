@@ -72,7 +72,7 @@ class ConciergeController extends Controller
         }
         DB::transaction(function () use ($service,$data,$price,$selection,$slot,$day,$limit) {
             // Serialize reservations for the same venue across users.
-            DB::table('hotel_settings')->where('key','slots_'.$service)->lockForUpdate()->firstOrFail();
+            DB::table('hotel_settings')->where('key','slots_'.$service)->lockForUpdate()->first() ?? abort(503);
             if (!empty($data['booking_id']) || str_starts_with($selection,'Room ')) {
                 $stay = Booking::where('user_id',auth()->id())->whereIn('stay_status',['confirmed','checked_in'])
                     ->lockForUpdate()->findOrFail($data['booking_id'] ?? 0);

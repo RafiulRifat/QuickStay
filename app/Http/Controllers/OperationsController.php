@@ -87,9 +87,9 @@ class OperationsController extends Controller
         $next = $request->validate(['condition'=>['required',Rule::in(self::CONDITIONS)]])['condition'];
         DB::transaction(function () use ($id,$next) {
             $query = DB::table('room_numbers')->where('id',$id);
-            $room = $query->firstOrFail();
+            $room = $query->first() ?? abort(404);
             DB::table('rooms')->where('id',$room->rooms_id)->lockForUpdate()->first();
-            $room = $query->lockForUpdate()->firstOrFail();
+            $room = $query->lockForUpdate()->first() ?? abort(404);
             if ($next==='maintenance' || $room->condition==='maintenance') {
                 abort_unless(Hotel::can('maintenance'),403);
             }
