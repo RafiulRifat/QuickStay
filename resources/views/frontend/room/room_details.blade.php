@@ -4,11 +4,17 @@
     <h1>{{ $roomdetails->type?->name }}</h1>
     <div class="row g-4">
         <article class="col-lg-7">
-            @if($roomdetails->image)<img class="img-fluid rounded" src="{{ asset('upload/roomimg/'.$roomdetails->image) }}" alt="{{ $roomdetails->type?->name }}">@endif
+            @if($roomdetails->image)<img class="img-fluid rounded" src="{{ $roomdetails->photo_url }}" alt="{{ $roomdetails->type?->name }}">@endif
             <p class="mt-3">{{ strip_tags($roomdetails->description ?? $roomdetails->short_desc ?? '') }}</p>
-            <p>{{ $roomdetails->total_adult }} {{ __('adults per room') }} · {{ $roomdetails->bed_style }} · {{ $roomdetails->view }}</p>
-            <ul>@foreach($facility as $fac)<li>{{ $fac->facility_name }}</li>@endforeach</ul>
-            @foreach($multiImage as $image)<img loading="lazy" class="img-fluid rounded my-1" src="{{ asset('upload/roomimg/multi_img/'.$image->multi_img) }}" alt="{{ $roomdetails->type?->name }}">@endforeach
+            <p>{{ $roomdetails->total_adult }} {{ __('adults per room') }} · {{ $roomdetails->bed_style }} · {{ __($roomdetails->view ?? '') }} · {{ $roomdetails->size }}</p>
+            <ul>@foreach($facility as $fac)<li>{{ __($fac->facility_name) }}</li>@endforeach</ul>
+            @if($multiImage->count())
+            <div class="grid mb-4">
+                @foreach($multiImage as $image)
+                <a data-gallery href="{{ \App\Models\Room::photoPath($image->multi_img,true) }}"><img loading="lazy" class="photo" src="{{ \App\Models\Room::photoPath($image->multi_img,true) }}" alt="{{ __('Gallery') }} {{ $loop->iteration }}"></a>
+                @endforeach
+            </div>
+            @endif
             <section class="panel">
                 <h3>{{ __('Nightly availability') }}</h3>
                 <p>{{ __('Select a date for one night. Adjust your stay before checkout.') }}</p>

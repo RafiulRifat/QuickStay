@@ -13,6 +13,17 @@ class GrandTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_optional_catalog_is_repeatable_and_searchable(): void
+    {
+        $this->seed(\Database\Seeders\GrandSuitesSeeder::class);
+        $this->seed(\Database\Seeders\GrandSuitesSeeder::class);
+        $this->assertDatabaseCount('rooms',7);
+        $this->assertDatabaseCount('room_numbers',19);
+        $this->get('/room/details/1')->assertOk()->assertSee('32 m²')->assertSee('room-style-img1.jpg');
+        $this->get('/bookings?check_in=2099-03-01&check_out=2099-03-02&amenity=Work%20desk&budget=10500')
+            ->assertOk()->assertSee('Deluxe Twin')->assertDontSee('Superior King');
+    }
+
     public function test_venue_limits_and_staff_scope(): void
     {
         $this->seed();

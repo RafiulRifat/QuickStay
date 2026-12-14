@@ -9,6 +9,19 @@ class Room extends Model
 {
     use HasFactory;
     protected $guarded = [];
+    public function getPhotoUrlAttribute(): string
+    {
+        return self::photoPath($this->image);
+    }
+
+    public static function photoPath(?string $photo, bool $gallery=false): string
+    {
+        if (str_starts_with($photo??'','grand/')) {
+            return asset('frontend/assets/img/room/'.basename($photo));
+        }
+        return asset('upload/roomimg/'.($gallery?'multi_img/':'').$photo);
+    }
+
     public function type()
 {
     return $this->belongsTo(RoomType::class, 'roomtype_id');

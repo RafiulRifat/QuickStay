@@ -18,7 +18,7 @@
     @forelse ($rooms as $room)
         <article class="col-lg-4 col-md-6 mb-4">
             <div class="card h-100">
-                @if($room->image)<img src="{{ asset('upload/roomimg/'.$room->image) }}" loading="lazy" class="card-img-top" style="aspect-ratio: 16/10; object-fit: cover" alt="{{ $room->type?->name }}">@endif
+                @if($room->image)<img src="{{ $room->photo_url }}" loading="lazy" class="card-img-top" style="aspect-ratio: 16/10; object-fit: cover" alt="{{ $room->type?->name }}">@endif
                 <div class="card-body">
                     <h2>{{ $room->type?->name }}</h2>
                     <p>{{ $room->bed_style }} · {{ $room->total_adult }} {{ __('adults per room') }}</p>

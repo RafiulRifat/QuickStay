@@ -1,6 +1,6 @@
 <header><div class="wrap">
     <a class="brand" href="/">QuickStay<small>GRAND DHAKA</small></a>
-    <nav aria-label="Hotel">
+    <nav id="hotel-menu" aria-label="Hotel">
         <a href="/rooms">{{ __('Rooms & suites') }}</a>
         <a href="/services/dining">{{ __('Dining') }}</a>
         <a href="/services/wellness">{{ __('Wellness') }}</a>
@@ -11,6 +11,7 @@
         <a href="/#visit">{{ __('Visit') }}</a>
     </nav>
     <div class="actions">
+        <button id="menu-button" type="button" aria-controls="hotel-menu" aria-expanded="false">{{ __('Menu') }} ☰</button>
         <a href="{{ request()->fullUrlWithQuery(['lang'=>app()->getLocale()==='bn'?'en':'bn']) }}">{{ app()->getLocale()==='bn'?'EN':'বাংলা' }}</a>
         @auth
         <a href="/dashboard">{{ __('Dashboard') }}</a>

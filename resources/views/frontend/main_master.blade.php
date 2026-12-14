@@ -21,5 +21,11 @@
     @endif
     @yield('main')
     @include('frontend.body.footer')
+    <dialog id="gallery-view"><img alt=""><div class="spread">
+        <button class="action" data-step="-1" aria-label="{{ __('Earlier') }}">←</button>
+        <button class="action" data-close>{{ __('Close') }}</button>
+        <button class="action" data-step="1" aria-label="{{ __('Later') }}">→</button>
+    </div></dialog>
+    <script src="/grand/guest.js" defer></script>
 </body>
 </html>

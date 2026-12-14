@@ -54,3 +54,8 @@ html[lang=bn] *{font-family:'Noto Sans Bengali',sans-serif;letter-spacing:normal
 .calendar>*{border:1px solid var(--line);padding:9px;text-decoration:none;text-align:center}.calendar small{display:block;font-size:11px}
 .calendar a:hover,.calendar a:focus{background:var(--ink);color:white}.calendar span{background:#eee;color:#555}
 @media(max-width:400px){.actions{gap:9px;font-size:11px}header .wrap{gap:10px}.brand{font-size:19px}.searchbar input{font-size:13px}}
+
+#menu-button{display:none}#gallery-view{max-width:95vw;padding:10px;background:var(--ink);border:0}#gallery-view img{display:block;max-width:88vw;max-height:74vh;margin:auto}#gallery-view::backdrop{background:#061727da}
+@media(max-width:1280px){header nav{display:none}#menu-button{display:block}header nav.opened{display:grid;grid-template-columns:1fr 1fr;gap:12px;white-space:normal}}
+@media(max-width:500px){header .wrap{justify-content:center}.actions{width:100%;justify-content:space-between;font-size:14px}.hero:after{background:linear-gradient(90deg,#061727bd,#06172740)}}
+@media print{dialog{display:none}}
