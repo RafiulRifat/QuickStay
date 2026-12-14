@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'hotel'=>['whatsapp'=>env('HOTEL_WHATSAPP')],
+    'hotel'=>['confirmations'=>env('HOTEL_CONFIRMATIONS',false),'whatsapp'=>env('HOTEL_WHATSAPP')],
 
     /*
     |--------------------------------------------------------------------------
