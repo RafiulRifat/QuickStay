@@ -46,6 +46,20 @@ class OperationsController extends Controller
             $metrics['Expected arrivals'] = Booking::where('check_in',$today)->where('stay_status','confirmed')->count();
             $metrics['Due out'] = Booking::where('check_out',$today)->where('stay_status','checked_in')->count();
             $sales = $this->sales();
+            $recent = Booking::whereNotNull('reference')->where('created_at','>=',now('Asia/Dhaka')->startOfDay()->subDays(29)->utc());
+            $created = (clone $recent)->count();
+            $cancelled = (clone $recent)->where('stay_status','cancelled')->count();
+            $metrics['Bookings · 30 days']=$created;
+            $metrics['Cancellation rate · 30 days']=$created?round(100*$cancelled/$created,1).'%':'—';
+            // Snapshot ADR/RevPAR use accommodation only, averaged over each in-house stay.
+            $inHouse = Booking::where('stay_status','checked_in')->where('check_in','<=',$today)->where('check_out','>',$today)->get();
+            $revenue = $inHouse->sum(function ($b) {
+                $lines=json_decode($b->package??'{}',true)['lines']??[];
+                return (($lines['Accommodation']??$b->total_paisa)+($lines['Discount']??0))/max(1,$b->total_night)/100;
+            });
+            $sold=$inHouse->sum('number_of_rooms');
+            $metrics['In-house ADR · BDT']=$sold?number_format($revenue/$sold,2):'—';
+            $metrics['In-house RevPAR · BDT']=$sellable->count()?number_format($revenue/$sellable->count(),2):'—';
         }
         $reviews = $manager?DB::table('stay_reviews')->latest('id')->paginate(10,['*'],'reviews'):collect();
         $logs = $manager?DB::table('hotel_log')->latest('id')->limit(25)->get():collect();

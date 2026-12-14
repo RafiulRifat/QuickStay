@@ -21,7 +21,7 @@ class BookingController extends Controller
             throw ValidationException::withMessages(['room_id' => 'No longer available for these dates.']);
         }
         $options = $request->validate([
-            'plan'=>'sometimes|string|in:flexible,advance,breakfast', 'coupon'=>'nullable|string|max:32',
+            'plan'=>'sometimes|string|in:flexible,advance,breakfast,weekend,extended,boishakh', 'coupon'=>'nullable|string|max:32',
              'channel'=>'sometimes|in:walk_in,phone,online',
             'extras'=>'sometimes|array|max:4', 'extras.*'=>'string|distinct|in:Airport pickup,Extra bed,Early arrival,Late departure',
         ]);

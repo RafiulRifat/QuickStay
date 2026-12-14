@@ -60,6 +60,9 @@
     <select class="form-control mb-3" name="plan">
         <option value="flexible">{{ __('Flexible · room only') }}</option>
         <option value="breakfast">{{ __('Breakfast · BDT 850 per adult/night') }}</option>
+        <option value="weekend">{{ __('Weekend · 12% off Friday or Saturday arrivals') }}</option>
+        <option value="extended">{{ __('Business stay · 15% off five nights or more') }}</option>
+        <option value="boishakh">{{ __('Pohela Boishakh · 14% off arrivals on 14 April') }}</option>
         <option value="advance">{{ __('Save 10% · non-refundable') }}</option>
     </select>
 </label>

@@ -80,7 +80,19 @@ final class Stay
             $base = intdiv($paisa * $qty * (100 + $rate) + 50, 100);
             $amount += intdiv($base * (100 - $room->discount) + 50, 100);
         }
-        $discount = $plan === 'advance' ? 10 : 0;
+        $discount = match($plan) {
+            'advance'=>10,
+            'weekend'=>12,
+            'extended'=>15,
+            'boishakh'=>14,
+            default=>0,
+        };
+        $arrival=CarbonImmutable::parse($this->dates[0],'Asia/Dhaka');
+        if (($plan==='weekend' && !$arrival->isFriday() && !$arrival->isSaturday())
+            || ($plan==='extended' && count($this->dates)<5)
+            || ($plan==='boishakh' && $arrival->format('m-d')!=='04-14')) {
+            throw ValidationException::withMessages(['plan'=>__('These dates do not qualify for this offer.')]);
+        }
         if ($coupon !== '') {
             if ($coupon !== Hotel::setting('coupon', 'DHAKA10') || $discount) {
                 throw ValidationException::withMessages(['coupon'=>'Invalid coupon or incompatible rate.']);

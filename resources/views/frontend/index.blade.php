@@ -27,6 +27,11 @@
 <section id="offers" class="wrap panel">
     <span class="kicker">{{ __('Offers') }}</span>
     <h2>{{ app()->getLocale()==='bn'?\App\Services\Hotel::setting('offer_bn','ঢাকায় অবকাশ'):\App\Services\Hotel::setting('offer','Dhaka city break') }}</h2>
+    <ul>
+        @foreach(['Weekend · 12% off Friday or Saturday arrivals','Business stay · 15% off five nights or more','Pohela Boishakh · 14% off arrivals on 14 April'] as $offer)
+            <li>{{ __($offer) }}</li>
+        @endforeach
+    </ul>
     <p>{{ __('Save on accommodation with a flexible or breakfast rate.') }}</p>
     <a class="action" href="/rooms?coupon={{ \App\Services\Hotel::setting('coupon','DHAKA10') }}">{{ \App\Services\Hotel::setting('coupon','DHAKA10') }} · {{ \App\Services\Hotel::setting('coupon_percent',10) }}% →</a>
 </section>

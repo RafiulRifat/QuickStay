@@ -10,6 +10,17 @@ class PricingTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_packages_apply_to_accommodation_and_cannot_stack(): void
+    {
+        $this->seed();
+        $room=Room::first();
+        $stay=Stay::from(['check_in'=>'2099-04-14','check_out'=>'2099-04-19']);
+        $this->assertSame(1376000,$stay->quote($room,['plan'=>'boishakh'])['total']);
+        $this->assertSame(1360000,$stay->quote($room,['plan'=>'extended'])['total']);
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $stay->quote($room,['plan'=>'extended','coupon'=>'DHAKA10']);
+    }
+
     public function test_quote_prices_extras_and_enforces_child_capacity(): void
     {
         $this->seed();

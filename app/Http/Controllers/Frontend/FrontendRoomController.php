@@ -19,7 +19,8 @@ class FrontendRoomController extends Controller
 
     public function RoomDetailsPage($id)
     {
-        $roomdetails = Room::where('status', 1)->findOrFail($id);
+        request()->validate(['check_in'=>'nullable|date_format:Y-m-d','check_out'=>'nullable|date_format:Y-m-d','coupon'=>'nullable|string|max:32']);
+        $roomdetails = Room::where('status', 1)->whereNotNull('price')->findOrFail($id);
         $multiImage = MultiImage::where('rooms_id', $id)->get();
         $facility = Facility::where('rooms_id', $id)->get();
         $date = request()->validate(['from'=>'nullable|date_format:Y-m-d'])['from'] ?? null;

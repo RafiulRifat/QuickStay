@@ -33,7 +33,7 @@ class TeamController extends Controller
                 'name' => $request->name,
                 'position' => $request->position,
                 'facebook' => $request->facebook,
-                'image' => $save_url ?? BookArea::find(1)?->image,
+                'image' => $save_url,
                 'created_at' => Carbon::now(),
             ]);
         }
@@ -61,7 +61,7 @@ class TeamController extends Controller
             $save_url = 'upload/team/' . $name_gen;
 
             $team->update([
-                'image' => $save_url ?? BookArea::find(1)?->image,
+                'image' => $save_url,
             ]);
         }
 
