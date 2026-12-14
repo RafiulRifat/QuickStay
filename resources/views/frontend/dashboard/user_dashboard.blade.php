@@ -4,6 +4,9 @@
     <div class="row g-4">
         <div class="col-lg-4">@include('frontend.dashboard.user_menu')</div>
         <div class="col-lg-8">
+            @if(\App\Services\Hotel::can(...\App\Http\Controllers\OperationsController::ROLES))
+                <a class="action mb-4" href="/operations">{{ __('Operations') }}</a>
+            @endif
             <h1>{{ __('My reservations') }}</h1>
             <div class="row g-3">
                 @foreach(['confirmed', 'cancelled', 'checked_in', 'checked_out'] as $status)

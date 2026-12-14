@@ -17,6 +17,8 @@ class User extends Authenticatable
      *
      * @var array<int, string>
      */
+    protected $attributes = ['status'=>'active','role'=>'user'];
+
     protected $guarded = [];
 
     /**

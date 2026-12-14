@@ -179,3 +179,13 @@ Route::controller(\App\Http\Controllers\ConciergeController::class)->group(funct
         Route::post('/reservations/{reference}/review','review')->whereUuid('reference');
     });
 });
+
+
+Route::middleware('auth')->prefix('operations')->controller(\App\Http\Controllers\OperationsController::class)->group(function(){
+    Route::get('/', 'board');
+    Route::get('/cash.csv','export');
+    Route::post('/rooms/{id}','room')->whereNumber('id');
+    Route::post('/reviews/{id}','publish')->whereNumber('id');
+    Route::post('/rates','rates');
+    Route::post('/access','assign');
+});

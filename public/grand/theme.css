@@ -42,3 +42,10 @@ html[lang=bn] *{font-family:'Noto Sans Bengali',sans-serif;letter-spacing:normal
 @media(max-width:660px){.wrap,.container{width:91%}.hero{padding:76px 0 118px}.hero h1{font-size:48px}.hero>img{object-position:60% center}.brand{font-size:21px}.brand small{font-size:8px}.actions{font-size:12px}.actions .action{display:none}.searchbar{grid-template-columns:repeat(6,1fr);gap:14px 0;padding:18px 10px}.searchbar label{grid-column:span 2}.searchbar label:nth-child(-n+2){grid-column:span 3}.searchbar .action{grid-column:1/-1;height:48px}.spread{flex-wrap:wrap}header .wrap{gap:12px}.searchbar input{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{header,footer,form,.notice,.no-print{display:none!important}body{background:white}}
+
+.stat{padding:22px;background:white;border-top:4px solid var(--gold)}.stat strong{font:32px var(--serif)}.stat h3{margin-bottom:6px}
+.unit-maintenance{border-color:#273346}.unit-cleaning{border-color:#deae3a}.unit-ready{border-color:#367e64}.unit-occupied{border-color:#b55542}.unit-reserved{border-color:#396da0}
+.panel summary{font:24px var(--serif);padding:8px}.panel[open] summary{margin-bottom:24px}
+@media(max-width:1280px){header .wrap{height:auto;flex-wrap:wrap;padding-block:18px}header nav{width:100%;order:3;overflow:auto;white-space:nowrap;gap:22px}}
+@media(max-width:680px){.panel.spread{display:block}.stat select{max-width:56%}.wrap .grid{grid-template-columns:minmax(0,1fr)}}
+@media print{.panel{break-inside:avoid}.sheet{overflow:visible}}

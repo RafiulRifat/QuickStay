@@ -12,7 +12,7 @@ class AdminController extends Controller
 {
     public function AdminDashboard(){
 
-        return view('admin.index');
+        return redirect('/operations');
 
 }// End Method 
 

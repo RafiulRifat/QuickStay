@@ -5,6 +5,7 @@
         <a href="/services/dining">{{ __('Dining') }}</a>
         <a href="/services/wellness">{{ __('Wellness') }}</a>
         <a href="/services/events">{{ __('Events') }}</a>
+        <a href="/#offers">{{ __('Offers') }}</a>
         <a href="/#gallery">{{ __('Gallery') }}</a>
         <a href="/services/concierge">{{ __('Concierge') }}</a>
         <a href="/#visit">{{ __('Visit') }}</a>

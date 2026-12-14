@@ -24,6 +24,12 @@
 </form>
 <p class="wrap muted mt-3 text-center"><small>{{ __('Fictional hotel demo. Use sample details only. No real reservations or charges.') }}</small></p>
 @include('frontend.home.room_area')
+<section id="offers" class="wrap panel">
+    <span class="kicker">{{ __('Offers') }}</span>
+    <h2>{{ app()->getLocale()==='bn'?\App\Services\Hotel::setting('offer_bn','ঢাকায় অবকাশ'):\App\Services\Hotel::setting('offer','Dhaka city break') }}</h2>
+    <p>{{ __('Save on accommodation with a flexible or breakfast rate.') }}</p>
+    <a class="action" href="/rooms?coupon={{ \App\Services\Hotel::setting('coupon','DHAKA10') }}">{{ \App\Services\Hotel::setting('coupon','DHAKA10') }} · {{ \App\Services\Hotel::setting('coupon_percent',10) }}% →</a>
+</section>
 <section class="band section"><div class="wrap">
     <span class="kicker">QuickStay Grand Dhaka</span><h2>{{ __('Life at the Grand') }}</h2>
     <div class="grid">
