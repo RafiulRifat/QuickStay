@@ -9,7 +9,7 @@
         <a href="/rooms">{{ __('Explore rooms & suites') }} &nbsp; ↗</a>
     </div>
 </section>
-<form id="book" class="wrap searchbar" action="{{ route('booking.search') }}">
+<form id="book" oninput="if(event.target.name==='check_in' && this.check_in.value){const next=new Date(this.check_in.valueAsNumber+86400000).toISOString().slice(0,10);this.check_out.min=next;if(this.check_out.value<next)this.check_out.value=next}" class="wrap searchbar" action="{{ route('booking.search') }}">
     @foreach(['check_in'=>'Arrival','check_out'=>'Departure'] as $key=>$label)
         <label><span class="tag">{{ __($label) }}</span>
             <input type="date" name="{{ $key }}" min="{{ now('Asia/Dhaka')->toDateString() }}" value="{{ now('Asia/Dhaka')->addDays($loop->index)->toDateString() }}" required>
@@ -17,7 +17,7 @@
     @endforeach
     @foreach(['persion'=>'Adults','children'=>'Children','number_of_rooms'=>'Rooms'] as $key=>$label)
         <label><span class="tag">{{ __($label) }}</span>
-            <input type="number" name="{{ $key }}" min="{{ $key==='children'?0:1 }}" max="{{ $key==='number_of_rooms'?10:40 }}" value="{{ $key==='persion'?2:($key==='children'?0:1) }}" required>
+            <input type="number" name="{{ $key }}" min="{{ $key==='children'?0:1 }}" max="{{ $key==='number_of_rooms'?10:($key==='children'?20:40) }}" value="{{ $key==='persion'?2:($key==='children'?0:1) }}" required>
         </label>
     @endforeach
     <button class="action">{{ __('Find rooms') }} <span aria-hidden="true">→</span></button>

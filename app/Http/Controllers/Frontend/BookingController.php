@@ -20,8 +20,13 @@ class BookingController extends Controller
         if (count($stay->units($room)) < $stay->data['number_of_rooms']) {
             throw ValidationException::withMessages(['room_id' => 'No longer available for these dates.']);
         }
+        $options = $request->validate([
+            'plan'=>'sometimes|string|in:flexible,advance,breakfast', 'coupon'=>'nullable|string|max:32',
+            'extras'=>'sometimes|array|max:4', 'extras.*'=>'string|distinct|in:Airport pickup,Extra bed,Early arrival,Late departure',
+        ]);
+        $quote = $stay->quote($room, $options);
         $request->session()->put('book_date', $stay->data + [
-            'room_id' => $room->id, 'total' => $stay->price($room),
+            'room_id' => $room->id, 'total' => $quote['total'], 'quote'=>$quote,
             'reference' => (string) Str::uuid(), 'user_id' => $request->user()->id,
         ]);
         return redirect()->route('checkout');
@@ -30,7 +35,7 @@ class BookingController extends Controller
     public function Checkout(Request $request)
     {
         $draft = $request->session()->get('book_date');
-        if (!$draft || $draft['user_id'] !== $request->user()->id) {
+        if (!isset($draft['quote']) || $draft['user_id'] !== $request->user()->id) {
             return redirect('/');
         }
         $room = Room::with('type')->findOrFail($draft['room_id']);
@@ -42,7 +47,7 @@ class BookingController extends Controller
         $contact = $request->validate([
             'reference' => 'required|uuid', 'name' => 'required|string|max:100',
             'phone' => ['required', 'string', 'regex:/^(?:01[3-9]\d{8}|\+[1-9]\d{7,14})$/D'],
-            'terms' => 'accepted',
+            'terms' => 'accepted', 'requests'=>'nullable|string|max:500',
         ]);
         $user = $request->user();
         $ref = $contact['reference'];
@@ -51,7 +56,7 @@ class BookingController extends Controller
             return $receipt;
         }
         $draft = $request->session()->get('book_date');
-        abort_unless($draft && $draft['reference'] === $ref && $draft['user_id'] === $user->id, 409);
+        abort_unless(isset($draft['quote']) && $draft['reference'] === $ref && $draft['user_id'] === $user->id, 409);
         $stay = Stay::from($draft);
 
         DB::transaction(function () use ($draft, $ref, $stay, $contact, $user) {
@@ -61,18 +66,20 @@ class BookingController extends Controller
             }
             $units = $stay->units($room, true);
             $qty = $draft['number_of_rooms'];
-            $total = $stay->price($room);
-            if (count($units) < $qty || $total !== $draft['total']) {
+            $quote = $stay->quote($room, $draft['quote']);
+            $total = $quote['total'];
+            if (count($units) < $qty || $quote !== $draft['quote']) {
                 abort(409, 'Availability or price changed. Search again before confirming.');
             }
             $subtotal = (float) $room->price * $qty * count($stay->dates);
-            $booking = Booking::create($stay->data + [
+            $booking = Booking::create(collect($stay->data)->except('children')->all() + [
+                'package'=>json_encode($quote, JSON_THROW_ON_ERROR), 'requests'=>$contact['requests'] ?? null,
                 'rooms_id' => $room->id, 'user_id' => $user->id, 'reference' => $ref, 'code' => $ref,
                 'name' => $contact['name'], 'email' => $user->email,
                 'phone' => str_starts_with($contact['phone'], '0') ? '+88'.$contact['phone'] : $contact['phone'],
                 'stay_status' => 'confirmed', 'payment_status' => 'unpaid', 'payment_method' => 'at_property',
                 'total_night' => count($stay->dates), 'actual_price' => $room->price, 'subtotal' => $subtotal,
-                'total_paisa' => $total, 'total_price' => $total / 100, 'discount' => (int) round($subtotal - $total / 100),
+                'total_paisa' => $total, 'total_price' => $total / 100, 'discount' => (int) round(-$quote['lines']['Discount'] / 100),
             ]);
             $link = ['booking_id' => $booking->id, 'room_id' => $room->id];
             $claims = [];
@@ -114,6 +121,7 @@ class BookingController extends Controller
             if ($booking->stay_status === 'cancelled') {
                 return;
             }
+            abort_if((json_decode($booking->package ?? '{}', true)['plan'] ?? '') === 'advance', 409);
             abort_unless($booking->stay_status === 'confirmed' && $booking->payment_status === 'unpaid'
                 && $booking->check_in > now('Asia/Dhaka')->toDateString(), 409);
             foreach (['unit_nights', 'booking_room_lists', 'room_booked_dates'] as $table) {

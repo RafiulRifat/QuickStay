@@ -18,14 +18,26 @@
                 <form method="post" action="{{ route('user_booking_store') }}">
                     @csrf
                     <input type="hidden" name="room_id" value="{{ $roomdetails->id }}">
-                    @foreach(['check_in'=>'Arrival','check_out'=>'Departure','persion'=>'Guests','number_of_rooms'=>'Rooms'] as $key=>$label)
+                    @foreach(['check_in'=>'Arrival','check_out'=>'Departure','persion'=>'Adults','children'=>'Children','number_of_rooms'=>'Rooms'] as $key=>$label)
                         <label for="{{ $key }}">{{ __($label) }}</label>
                         @if(str_starts_with($key,'check_'))
                             <input class="form-control mb-3" type="date" id="{{ $key }}" name="{{ $key }}" required value="{{ old($key,request($key)) }}">
                         @else
-                            <input class="form-control mb-3" type="number" min="1" id="{{ $key }}" name="{{ $key }}" required value="{{ (int)old($key,request($key,1)) }}">
+                            <input class="form-control mb-3" type="number" min="{{ $key==='children'?0:1 }}" id="{{ $key }}" name="{{ $key }}" required value="{{ (int)old($key,request($key,$key==='children'?0:1)) }}">
                         @endif
                     @endforeach
+                    <label>Rate plan
+    <select class="form-control mb-3" name="plan">
+        <option value="flexible">Flexible · room only</option>
+        <option value="breakfast">Breakfast · BDT 850 per adult/night</option>
+        <option value="advance">Save 10% · non-refundable</option>
+    </select>
+</label>
+<fieldset class="mb-3"><legend class="fs-6">Extras per stay unless noted</legend>
+@foreach(['Airport pickup'=>'2,200','Extra bed'=>'1,500/night','Early arrival'=>'1,200','Late departure'=>'1,200'] as $name=>$fee)
+    <label class="d-block"><input type="checkbox" name="extras[]" value="{{ $name }}"> {{ $name }} · BDT {{ $fee }}</label>
+@endforeach</fieldset>
+<label>Promotion code <input name="coupon" class="form-control mb-3" maxlength="32" value="{{ old('coupon',request('coupon')) }}"></label>
                     <button class="btn btn-primary">{{ __('Review booking') }}</button>
                 </form>
                 @else
